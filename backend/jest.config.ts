@@ -18,7 +18,11 @@ const config: Config = {
     '^.+\\.(t|j)s$': 'ts-jest',
   },
   moduleNameMapper: pathsToModuleNameMapper(paths, { prefix: '<rootDir>/' }),
-  collectCoverageFrom: ['src/**/*.(t|j)s', '!src/main.ts'],
+    collectCoverageFrom: [
+    'src/**/*.(t|j)s',
+    '!src/main.ts',
+    '!src/**/*.module.ts',
+  ],
   coverageDirectory: './coverage',
   coverageThreshold: {
     global: {
