@@ -22,7 +22,8 @@ jobs:
           cache-dependency-path: backend/package-lock.json
       - run: npm ci
       - run: npm run lint
-        frontend-lint:
+      
+  frontend-lint:
     name: Lint frontend
     runs-on: ubuntu-latest
     defaults:
