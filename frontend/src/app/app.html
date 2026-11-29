@@ -1,0 +1,11 @@
+<main>
+  <h1>Hotel Bahía</h1>
+  @if (error()) {
+    <p>No se pudo conectar con el backend.</p>
+  } @else if (info(); as data) {
+    <p>Versión: {{ data.version }}</p>
+    <p>Commit: {{ data.commit }}</p>
+  } @else {
+    <p>Cargando...</p>
+  }
+</main>
