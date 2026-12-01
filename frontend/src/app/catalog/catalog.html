@@ -1,0 +1,70 @@
+<section class="catalog">
+  <h2>Habitaciones</h2>
+
+  <form class="filters" #form (submit)="search($event)">
+    <label>
+      Huéspedes
+      <input name="guests" type="number" min="1" />
+    </label>
+    <label>
+      Tipo
+      <select name="type">
+        <option value="">Todos</option>
+        @for (name of typeOptions(); track name) {
+          <option [value]="name">{{ name }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      Precio mínimo
+      <input name="minPrice" type="number" min="0" />
+    </label>
+    <label>
+      Precio máximo
+      <input name="maxPrice" type="number" min="0" />
+    </label>
+    <label>
+      Llegada
+      <input name="checkIn" type="date" />
+    </label>
+    <label>
+      Salida
+      <input name="checkOut" type="date" />
+    </label>
+    <div class="actions">
+      <button type="submit">Buscar</button>
+      <button type="button" (click)="clear(form)">Limpiar</button>
+    </div>
+  </form>
+
+  @if (loading()) {
+    <p>Cargando habitaciones...</p>
+  } @else if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  } @else if (items().length === 0) {
+    <p>No hay habitaciones que coincidan con los filtros.</p>
+  } @else {
+    <ul class="cards">
+      @for (item of items(); track item.id) {
+        <li class="card">
+          @if (item.imageUrls.length > 0) {
+            <img [src]="item.imageUrls[0]" [alt]="'Habitación ' + item.name" />
+          } @else {
+            <div class="placeholder" aria-hidden="true"></div>
+          }
+          <h3>{{ item.name }}</h3>
+          <p class="rate">{{ item.rate | currency: 'COP' : 'symbol-narrow' : '1.0-0' }} por noche</p>
+          <p>Capacidad: {{ item.capacity }} {{ item.capacity === 1 ? 'huésped' : 'huéspedes' }}</p>
+          <p>{{ item.availableRooms }} {{ item.availableRooms === 1 ? 'disponible' : 'disponibles' }}</p>
+          @if (item.amenities.length > 0) {
+            <ul class="amenities">
+              @for (amenity of item.amenities; track amenity) {
+                <li>{{ amenity }}</li>
+              }
+            </ul>
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>
