@@ -7,8 +7,10 @@ import { HealthModule } from './health/health.module';
 import { VersionModule } from './version/version.module';
 import { MetricsModule } from './metrics/metrics.module';
 import { RoomsModule } from './inventory/rooms/rooms.module';
+import { CatalogModule } from './inventory/catalog/catalog.module';
 @Module({
   imports: [
+    CatalogModule,
     RoomsModule,
     DatabaseModule,
     RoomTypesModule,
