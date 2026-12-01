@@ -6,9 +6,10 @@ import { RoomTypesModule } from './inventory/room-types/room-types.module';
 import { HealthModule } from './health/health.module';
 import { VersionModule } from './version/version.module';
 import { MetricsModule } from './metrics/metrics.module';
-
+import { RoomsModule } from './inventory/rooms/rooms.module';
 @Module({
   imports: [
+    RoomsModule,
     DatabaseModule,
     RoomTypesModule,
     HealthModule,
