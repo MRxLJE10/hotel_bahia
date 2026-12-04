@@ -90,6 +90,26 @@ jobs:
   e2e:
     name: Pruebas e2e
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: hotel
+          POSTGRES_PASSWORD: hotel
+          POSTGRES_DB: hotel_bahia
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U hotel -d hotel_bahia"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DB_USER: hotel
+      DB_PASSWORD: hotel
+      DB_NAME: hotel_bahia
     defaults:
       run:
         working-directory: backend
@@ -101,6 +121,7 @@ jobs:
           cache: npm
           cache-dependency-path: backend/package-lock.json
       - run: npm ci
+      - run: npm run migration:run
       - run: npm run test:e2e
 
   build:
