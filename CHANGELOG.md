@@ -3,6 +3,17 @@
 Todos los cambios importantes del proyecto se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el versionado es [SemVer](https://semver.org/lang/es/).
 
+## [Sin publicar]
+
+### Añadido
+- RF-08: registro de huéspedes (`POST /auth/register`), inicio de sesión con JWT (`POST /auth/login`) y perfil (`GET /auth/me`).
+- Roles Huésped, Recepcionista y Administrador con el decorador `@Auth(...roles)`.
+- Migración `CreateUsers` y script `npm run seed:staff` que crea las cuentas del personal desde variables de entorno.
+
+### Cambiado
+- El inventario exige rol: crear, editar o eliminar tipos y habitaciones es solo para el Administrador; listar habitaciones, para el personal. El catálogo y la lectura de tipos siguen siendo públicos.
+- El backend necesita la variable `JWT_SECRET` (mínimo 32 caracteres).
+
 ## [0.1.0] - 2026-01-12
 
 ### Añadido
