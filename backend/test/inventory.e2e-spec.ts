@@ -2,8 +2,10 @@ import type { Server } from 'http';
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import request from 'supertest';
+import { Role } from '../src/auth/role.enum';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
+import { createTestUser, deleteTestUsers, TestUser } from './auth-helper';
 
 interface RoomTypeBody {
   id: string;
@@ -31,6 +33,9 @@ const UNKNOWN_ID = '00000000-0000-4000-8000-000000000000';
 describe('Inventario y catálogo (e2e)', () => {
   let app: INestApplication;
   let server: Server;
+  // Agente con el token del administrador: el inventario exige rol (RF-08).
+  let api: ReturnType<typeof request.agent>;
+  let admin: TestUser;
   const tag = Date.now().toString(36).slice(-5);
   const typeName = `E2E ${tag}`;
   const numberA = `e${tag}a`;
@@ -47,34 +52,37 @@ describe('Inventario y catálogo (e2e)', () => {
     configureApp(app);
     await app.init();
     server = app.getHttpServer() as Server;
+    admin = await createTestUser(app, Role.Administrador);
+    api = request.agent(server).set('Authorization', `Bearer ${admin.token}`);
   }, 30000);
 
   afterAll(async () => {
     for (const id of [roomAId, roomBId]) {
       if (id) {
-        await request(server).delete(`/rooms/${id}`);
+        await api.delete(`/rooms/${id}`);
       }
     }
     if (typeId) {
-      await request(server).delete(`/room-types/${typeId}`);
+      await api.delete(`/room-types/${typeId}`);
     }
+    await deleteTestUsers(app, [admin]);
     await app.close();
   });
 
   async function searchCatalog(
     query: Record<string, string | number>,
   ): Promise<CatalogBody[]> {
-    const res = await request(server).get('/catalog').query(query).expect(200);
+    const res = await api.get('/catalog').query(query).expect(200);
     return res.body as CatalogBody[];
   }
 
   async function setStatus(id: string, status: string): Promise<void> {
-    await request(server).patch(`/rooms/${id}`).send({ status }).expect(200);
+    await api.patch(`/rooms/${id}`).send({ status }).expect(200);
   }
 
   describe('tipos de habitación', () => {
     it('lista los tipos del seed', async () => {
-      const res = await request(server).get('/room-types').expect(200);
+      const res = await api.get('/room-types').expect(200);
       const names = (res.body as RoomTypeBody[]).map((type) => type.name);
       expect(names).toEqual(
         expect.arrayContaining(['Sencilla', 'Doble', 'Suite']),
@@ -82,7 +90,7 @@ describe('Inventario y catálogo (e2e)', () => {
     });
 
     it('crea un tipo', async () => {
-      const res = await request(server)
+      const res = await api
         .post('/room-types')
         .send({ name: typeName, capacity: 9, rate: 999999 })
         .expect(201);
@@ -92,28 +100,28 @@ describe('Inventario y catálogo (e2e)', () => {
     });
 
     it('responde 409 si el nombre ya existe', async () => {
-      await request(server)
+      await api
         .post('/room-types')
         .send({ name: typeName, capacity: 2, rate: 1000 })
         .expect(409);
     });
 
     it('responde 400 con datos inválidos', async () => {
-      await request(server)
+      await api
         .post('/room-types')
         .send({ name: 'X', capacity: 0, rate: -5 })
         .expect(400);
     });
 
     it('responde 400 si llega un campo no permitido', async () => {
-      await request(server)
+      await api
         .post('/room-types')
         .send({ name: 'Y', capacity: 2, rate: 1000, foo: 1 })
         .expect(400);
     });
 
     it('actualiza solo los campos enviados', async () => {
-      const res = await request(server)
+      const res = await api
         .patch(`/room-types/${typeId}`)
         .send({ rate: 1000000 })
         .expect(200);
@@ -124,17 +132,17 @@ describe('Inventario y catálogo (e2e)', () => {
     });
 
     it('responde 400 si el id no es un UUID', async () => {
-      await request(server).get('/room-types/abc').expect(400);
+      await api.get('/room-types/abc').expect(400);
     });
 
     it('responde 404 si el tipo no existe', async () => {
-      await request(server).get(`/room-types/${UNKNOWN_ID}`).expect(404);
+      await api.get(`/room-types/${UNKNOWN_ID}`).expect(404);
     });
   });
 
   describe('habitaciones', () => {
     it('crea una habitación disponible con su tipo', async () => {
-      const res = await request(server)
+      const res = await api
         .post('/rooms')
         .send({ number: numberA, roomTypeId: typeId })
         .expect(201);
@@ -145,21 +153,21 @@ describe('Inventario y catálogo (e2e)', () => {
     });
 
     it('responde 409 si el número ya existe', async () => {
-      await request(server)
+      await api
         .post('/rooms')
         .send({ number: numberA, roomTypeId: typeId })
         .expect(409);
     });
 
     it('responde 400 si el tipo no existe', async () => {
-      await request(server)
+      await api
         .post('/rooms')
         .send({ number: `e${tag}x`, roomTypeId: UNKNOWN_ID })
         .expect(400);
     });
 
     it('crea una habitación en mantenimiento', async () => {
-      const res = await request(server)
+      const res = await api
         .post('/rooms')
         .send({
           number: numberB,
@@ -173,7 +181,7 @@ describe('Inventario y catálogo (e2e)', () => {
     });
 
     it('filtra por tipo', async () => {
-      const res = await request(server)
+      const res = await api
         .get('/rooms')
         .query({ roomTypeId: typeId })
         .expect(200);
@@ -182,7 +190,7 @@ describe('Inventario y catálogo (e2e)', () => {
     });
 
     it('filtra por estado', async () => {
-      const res = await request(server)
+      const res = await api
         .get('/rooms')
         .query({ status: 'En mantenimiento', roomTypeId: typeId })
         .expect(200);
@@ -191,11 +199,8 @@ describe('Inventario y catálogo (e2e)', () => {
     });
 
     it('responde 400 con un estado desconocido', async () => {
-      await request(server).get('/rooms').query({ status: 'Roto' }).expect(400);
-      await request(server)
-        .patch(`/rooms/${roomAId}`)
-        .send({ status: 'Roto' })
-        .expect(400);
+      await api.get('/rooms').query({ status: 'Roto' }).expect(400);
+      await api.patch(`/rooms/${roomAId}`).send({ status: 'Roto' }).expect(400);
     });
   });
 
@@ -246,15 +251,12 @@ describe('Inventario y catálogo (e2e)', () => {
     });
 
     it('responde 400 con filtros inválidos', async () => {
-      await request(server)
+      await api
         .get('/catalog')
         .query({ minPrice: 500, maxPrice: 100 })
         .expect(400);
-      await request(server)
-        .get('/catalog')
-        .query({ checkIn: '2026-12-10' })
-        .expect(400);
-      await request(server).get('/catalog').query({ guests: 0 }).expect(400);
+      await api.get('/catalog').query({ checkIn: '2026-12-10' }).expect(400);
+      await api.get('/catalog').query({ guests: 0 }).expect(400);
     });
 
     it('oculta el tipo si todas sus habitaciones están en mantenimiento', async () => {
@@ -266,18 +268,18 @@ describe('Inventario y catálogo (e2e)', () => {
 
   describe('eliminación', () => {
     it('no deja eliminar un tipo que tiene habitaciones', async () => {
-      await request(server).delete(`/room-types/${typeId}`).expect(409);
+      await api.delete(`/room-types/${typeId}`).expect(409);
     });
 
     it('elimina las habitaciones', async () => {
-      await request(server).delete(`/rooms/${roomAId}`).expect(204);
-      await request(server).delete(`/rooms/${roomBId}`).expect(204);
-      await request(server).delete(`/rooms/${roomAId}`).expect(404);
+      await api.delete(`/rooms/${roomAId}`).expect(204);
+      await api.delete(`/rooms/${roomBId}`).expect(204);
+      await api.delete(`/rooms/${roomAId}`).expect(404);
     });
 
     it('elimina el tipo', async () => {
-      await request(server).delete(`/room-types/${typeId}`).expect(204);
-      await request(server).get(`/room-types/${typeId}`).expect(404);
+      await api.delete(`/room-types/${typeId}`).expect(204);
+      await api.get(`/room-types/${typeId}`).expect(404);
     });
   });
 });
