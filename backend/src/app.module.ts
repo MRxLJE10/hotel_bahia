@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
+import { AvailabilityModule } from './availability/availability.module';
 import { DatabaseModule } from './database/database.module';
 import { RoomTypesModule } from './inventory/room-types/room-types.module';
 import { HealthModule } from './health/health.module';
@@ -21,6 +22,7 @@ import { ReservationsModule } from './reservations/reservations.module';
     VersionModule,
     MetricsModule,
     ReservationsModule,
+    AvailabilityModule,
   ],
   controllers: [AppController],
   providers: [AppService],
