@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { AuthModule } from './auth/auth.module';
 import { DatabaseModule } from './database/database.module';
 import { RoomTypesModule } from './inventory/room-types/room-types.module';
 import { HealthModule } from './health/health.module';
@@ -10,6 +11,7 @@ import { RoomsModule } from './inventory/rooms/rooms.module';
 import { CatalogModule } from './inventory/catalog/catalog.module';
 @Module({
   imports: [
+    AuthModule,
     CatalogModule,
     RoomsModule,
     DatabaseModule,
