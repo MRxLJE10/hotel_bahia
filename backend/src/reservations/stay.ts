@@ -38,3 +38,22 @@ export function hotelToday(now: Date): string {
 export function checkInInstant(checkIn: string): Date {
   return new Date(`${checkIn}T${CHECK_IN_HOUR}:00${HOTEL_UTC_OFFSET}`);
 }
+
+// Valida el rango de una estadía. Devuelve el mensaje de error, o null si es válido.
+export function stayError(
+  checkIn: string,
+  checkOut: string,
+  today: string,
+): string | null {
+  if (checkIn < today) {
+    return 'checkIn no puede ser una fecha pasada';
+  }
+  const nights = nightsBetween(checkIn, checkOut);
+  if (nights < 1) {
+    return 'checkOut debe ser posterior a checkIn';
+  }
+  if (nights > MAX_NIGHTS) {
+    return `La estadía máxima es de ${MAX_NIGHTS} noches`;
+  }
+  return null;
+}
