@@ -121,6 +121,8 @@ jobs:
           cache: npm
           cache-dependency-path: backend/package-lock.json
       - run: npm ci
+      # Secreto aleatorio por ejecución: nunca se guarda en el repositorio.
+      - run: echo "JWT_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
       - run: npm run migration:run
       - run: npm run test:e2e
 

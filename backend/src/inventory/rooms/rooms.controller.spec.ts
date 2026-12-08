@@ -1,4 +1,6 @@
 import { Test } from '@nestjs/testing';
+import { JwtAuthGuard } from '../../auth/jwt-auth.guard';
+import { RolesGuard } from '../../auth/roles.guard';
 import { RoomStatus } from '../entities/room-status.enum';
 import { Room } from '../entities/room.entity';
 import { CreateRoomDto } from './dto/create-room.dto';
@@ -31,7 +33,13 @@ describe('RoomsController', () => {
     const moduleRef = await Test.createTestingModule({
       controllers: [RoomsController],
       providers: [{ provide: RoomsService, useValue: fakeService }],
-    }).compile();
+    })
+      // Los permisos por rol se prueban en auth y en e2e.
+      .overrideGuard(JwtAuthGuard)
+      .useValue({ canActivate: () => true })
+      .overrideGuard(RolesGuard)
+      .useValue({ canActivate: () => true })
+      .compile();
     controller = moduleRef.get(RoomsController);
   });
 

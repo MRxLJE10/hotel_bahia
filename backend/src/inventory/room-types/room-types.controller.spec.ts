@@ -1,4 +1,6 @@
 import { Test } from '@nestjs/testing';
+import { JwtAuthGuard } from '../../auth/jwt-auth.guard';
+import { RolesGuard } from '../../auth/roles.guard';
 import { RoomType } from '../entities/room-type.entity';
 import { CreateRoomTypeDto } from './dto/create-room-type.dto';
 import { UpdateRoomTypeDto } from './dto/update-room-type.dto';
@@ -12,7 +14,8 @@ const roomType = Object.assign(new RoomType(), {
 
 const fakeService = {
   findAll: () => Promise.resolve([roomType]),
-  findOne: (id: string) => Promise.resolve(Object.assign(new RoomType(), { id })),
+  findOne: (id: string) =>
+    Promise.resolve(Object.assign(new RoomType(), { id })),
   create: (dto: CreateRoomTypeDto) =>
     Promise.resolve(Object.assign(new RoomType(), dto, { id: 'id-nuevo' })),
   update: (id: string, dto: UpdateRoomTypeDto) =>
@@ -27,7 +30,13 @@ describe('RoomTypesController', () => {
     const moduleRef = await Test.createTestingModule({
       controllers: [RoomTypesController],
       providers: [{ provide: RoomTypesService, useValue: fakeService }],
-    }).compile();
+    })
+      // Los permisos por rol se prueban en auth y en e2e.
+      .overrideGuard(JwtAuthGuard)
+      .useValue({ canActivate: () => true })
+      .overrideGuard(RolesGuard)
+      .useValue({ canActivate: () => true })
+      .compile();
     controller = moduleRef.get(RoomTypesController);
   });
 
