@@ -28,7 +28,18 @@ Dentro de `backend/`, copia la plantilla y completa la contraseña:
 copy .env.example .env
 ```
 
-Abre `backend/.env` y escribe en `DB_PASSWORD` la misma contraseña del paso anterior. Este archivo no se sube a Git.
+Abre `backend/.env` y completa:
+
+- `DB_PASSWORD`: la misma contraseña del paso anterior.
+- `JWT_SECRET`: una clave de al menos 32 caracteres para firmar los tokens. Sin ella el backend no arranca. Puedes generarla con:
+
+  ```bash
+  node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+  ```
+
+- `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `RECEPTION_EMAIL` y `RECEPTION_PASSWORD`: las cuentas del personal que crea el paso 3. Son opcionales; si dejas un par vacío, esa cuenta no se crea.
+
+Este archivo no se sube a Git.
 
 ### 3. Backend
 
@@ -36,10 +47,11 @@ Abre `backend/.env` y escribe en `DB_PASSWORD` la misma contraseña del paso ant
 cd backend
 npm ci
 npm run migration:run
+npm run seed:staff
 npm run start:dev
 ```
 
-`migration:run` crea las tablas y carga los datos semilla: 3 tipos de habitación y 15 habitaciones.
+`migration:run` crea las tablas y carga los datos semilla: 3 tipos de habitación, 15 habitaciones y las temporadas altas. `seed:staff` crea o actualiza las cuentas del Administrador y del Recepcionista con los datos del `.env`. Los huéspedes se registran desde el frontend.
 
 ### 4. Frontend
 
@@ -53,10 +65,21 @@ npm start
 
 ### 5. Verificar
 
-- Frontend: http://localhost:4200 (muestra la versión y el commit del backend)
+- Frontend: http://localhost:4200 (muestra en el pie la versión y el commit del backend)
 - Backend: http://localhost:3000/health
 - Backend: http://localhost:3000/version
 - Backend: http://localhost:3000/metrics
+
+## Pantallas del frontend
+
+| Ruta | Qué hace | Quién entra |
+| --- | --- | --- |
+| `/` | Catálogo de habitaciones con filtros (RF-01) | Todos |
+| `/reservar` | Habitaciones libres por fechas y creación de la reserva (RF-02, RF-03) | Todos; para reservar hay que ingresar |
+| `/ingresar` | Inicio de sesión y registro de huéspedes (RF-08) | Todos |
+| `/reservas` | El huésped ve y cancela sus reservas; el personal ve todas y las confirma (RF-03) | Con sesión |
+| `/calendario` | Calendario mensual de ocupación (RF-02) | Recepcionista y Administrador |
+| `/inventario` | Tipos de habitación y habitaciones con su estado (RF-04); solo el Administrador hace cambios | Recepcionista y Administrador |
 
 ## Pruebas
 
@@ -65,7 +88,7 @@ npm start
 cd backend
 npm test              # unitarias
 npm run test:cov      # unitarias con cobertura (umbral de ramas 70 %)
-npm run test:e2e      # e2e
+npm run test:e2e      # e2e (necesitan PostgreSQL encendido y las migraciones aplicadas)
 
 # Frontend
 cd frontend
