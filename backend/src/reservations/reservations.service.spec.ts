@@ -59,6 +59,7 @@ describe('ReservationsService', () => {
     find: jest.Mock;
     findOne: jest.Mock;
     count: jest.Mock;
+    manager: { transaction: jest.Mock };
   };
   let rooms: { findOne: jest.Mock };
   let seasons: { find: jest.Mock };
@@ -78,6 +79,12 @@ describe('ReservationsService', () => {
       find: jest.fn().mockResolvedValue([]),
       findOne: jest.fn(),
       count: jest.fn().mockResolvedValue(0),
+      // La transacción usa los mismos repositorios simulados.
+      manager: {
+        transaction: jest.fn((work: (m: unknown) => unknown) =>
+          work({ withRepository: (repo: unknown) => repo }),
+        ),
+      },
     };
     rooms = { findOne: jest.fn().mockResolvedValue(makeRoom()) };
     seasons = { find: jest.fn().mockResolvedValue([]) };
@@ -192,6 +199,25 @@ describe('ReservationsService', () => {
       );
     });
 
+    it('bloquea la habitación dentro de una transacción (RF-09)', async () => {
+      await service.create(valid, guest);
+      expect(reservations.manager.transaction).toHaveBeenCalledTimes(1);
+      expect(rooms.findOne).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { id: 'r1' },
+          lock: { mode: 'pessimistic_write', tables: ['rooms'] },
+        }),
+      );
+    });
+
+    it('responde 409 si la restricción de la base detecta el cruce (RF-09)', async () => {
+      reservations.save.mockRejectedValue({ code: '23P01' });
+      await expect(service.create(valid, guest)).rejects.toThrow(
+        'ya está reservada',
+      );
+      expect(reservations.save).toHaveBeenCalledTimes(1);
+    });
+
     it('reintenta si el código generado ya existe', async () => {
       reservations.save
         .mockRejectedValueOnce({ code: '23505' })
@@ -200,6 +226,8 @@ describe('ReservationsService', () => {
         );
       await service.create(valid, guest);
       expect(reservations.save).toHaveBeenCalledTimes(2);
+      // Cada intento es una transacción nueva: la que falló quedó anulada.
+      expect(reservations.manager.transaction).toHaveBeenCalledTimes(2);
     });
 
     it('se rinde después de 5 choques de código', async () => {
