@@ -119,10 +119,12 @@ describe('Concurrencia de reservas (e2e)', () => {
 
   it('rangos distintos pero cruzados: solo uno gana', async () => {
     const roomId = roomIds[2];
+    // Los tres comparten la noche del 22, así que cada par se cruza y gane
+    // el que gane, los otros dos deben recibir 409.
     const statuses = await bookAtOnce([
       { roomId, checkIn: '2027-09-20', checkOut: '2027-09-23' },
       { roomId, checkIn: '2027-09-22', checkOut: '2027-09-25' },
-      { roomId, checkIn: '2027-09-18', checkOut: '2027-09-21' },
+      { roomId, checkIn: '2027-09-21', checkOut: '2027-09-24' },
     ]);
     expect(statuses.filter((s) => s === 201)).toHaveLength(1);
     await expect(activeIn(roomId)).resolves.toBe(1);
