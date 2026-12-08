@@ -1,0 +1,13 @@
+.login {
+  max-width: 26rem;
+}
+
+form {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.switch {
+  margin-top: 1.5rem;
+}
