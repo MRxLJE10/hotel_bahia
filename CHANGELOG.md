@@ -15,6 +15,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - Confirmar reservas es solo para el personal; cada huésped ve únicamente sus reservas.
 - RF-02: habitaciones libres por rango de fechas (`GET /availability?checkIn&checkOut`, con filtros opcionales `guests` y `type`). Es pública y omite las habitaciones en mantenimiento o ya reservadas.
 - RF-02: calendario mensual de ocupación para recepción (`GET /availability/calendar?month=YYYY-MM`), noche a noche por habitación, con el código, el estado y el huésped de cada reserva. Solo para el personal.
+- RF-09: dos reservas simultáneas de la misma habitación y fechas no pueden crearse las dos. La reserva se crea en una transacción que bloquea la habitación (`SELECT ... FOR UPDATE`) y la base lo impide además con la restricción `ex_reservations_room_overlap` (migración `PreventOverlappingReservations`, extensión `btree_gist`). La que pierde recibe 409.
+- Prueba automática de concurrencia (`test/concurrency.e2e-spec.ts`) que lanza reservas simultáneas contra PostgreSQL.
 
 ### Cambiado
 - El inventario exige rol: crear, editar o eliminar tipos y habitaciones es solo para el Administrador; listar habitaciones, para el personal. El catálogo y la lectura de tipos siguen siendo públicos.
