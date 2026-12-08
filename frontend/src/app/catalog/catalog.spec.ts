@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { API_URL } from '../api';
 import { Catalog } from './catalog';
 import { CatalogItem } from './catalog.models';
@@ -33,7 +34,7 @@ describe('Catalog', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Catalog],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     }).compileComponents();
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(Catalog);

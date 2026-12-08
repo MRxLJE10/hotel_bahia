@@ -1,0 +1,77 @@
+<section class="page wide">
+  <div class="heading">
+    <h1>Ocupación de {{ label() }}</h1>
+    <div class="nav">
+      <button type="button" (click)="move(-1)" aria-label="Mes anterior">‹</button>
+      <button type="button" (click)="goToday()">Este mes</button>
+      <button type="button" (click)="move(1)" aria-label="Mes siguiente">›</button>
+    </div>
+  </div>
+
+  <ul class="legend">
+    @for (status of legend; track status) {
+      <li><span class="swatch" [attr.data-status]="status"></span>{{ status }}</li>
+    }
+    <li><span class="swatch maintenance"></span>En mantenimiento</li>
+  </ul>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  } @else if (loading() && !data()) {
+    <p>Cargando calendario…</p>
+  } @else if (data(); as cal) {
+    <div class="grid-wrap" [class.loading]="loading()">
+      <table class="grid" [style.--days]="cal.dates.length">
+        <caption class="visually-hidden">
+          Habitaciones por noche en
+          {{
+            label()
+          }}. Cada celda ocupada muestra el código de la reserva.
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col" class="room-col">Habitación</th>
+            @for (date of cal.dates; track date) {
+              <th scope="col" [class.weekend]="isWeekend(date)" [class.today]="date === today">
+                {{ day(date) }}
+              </th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.room.id) {
+            <tr [class.maintenance]="row.room.status === 'En mantenimiento'">
+              <th scope="row" class="room-col">
+                <span class="number">{{ row.room.number }}</span>
+                <span class="type">{{ row.room.type }}</span>
+              </th>
+              @for (cell of row.cells; track cell.index) {
+                @if (cell.night; as night) {
+                  <td
+                    class="busy"
+                    [attr.colspan]="cell.span"
+                    [attr.data-status]="night.status"
+                    [title]="night.code + ' · ' + night.guest + ' · ' + night.status"
+                  >
+                    <span class="bar">{{ night.code }}</span>
+                  </td>
+                } @else {
+                  <td [class.weekend]="isWeekend(cal.dates[cell.index])"></td>
+                }
+              }
+            </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row" class="room-col">Ocupadas</th>
+            @for (count of cal.occupiedByDate; track $index) {
+              <td class="count">{{ count || '' }}</td>
+            }
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    <p class="hint">Pasa el cursor sobre una reserva para ver el huésped y el estado.</p>
+  }
+</section>

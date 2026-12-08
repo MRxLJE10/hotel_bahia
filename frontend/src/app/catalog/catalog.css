@@ -74,6 +74,12 @@
   font-size: 0.8rem;
 }
 
+.book {
+  display: inline-block;
+  margin-top: 0.5rem;
+  font-weight: 600;
+}
+
 .error {
   color: #b00020;
 }

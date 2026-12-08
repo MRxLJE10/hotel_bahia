@@ -1,0 +1,95 @@
+<section class="page">
+  <h1>Reservar</h1>
+  <p class="lead">Elige tus fechas y te mostramos las habitaciones libres.</p>
+
+  <form class="search" [formGroup]="form" (ngSubmit)="search()">
+    <label>
+      Llegada
+      <input type="date" formControlName="checkIn" [min]="today" />
+    </label>
+    <label>
+      Salida
+      <input type="date" formControlName="checkOut" [min]="form.controls.checkIn.value" />
+    </label>
+    <label>
+      Huéspedes
+      <input type="number" formControlName="guests" min="1" />
+    </label>
+    <label>
+      Tipo
+      <select formControlName="type">
+        <option value="">Cualquiera</option>
+        @for (name of typeOptions(); track name) {
+          <option [value]="name">{{ name }}</option>
+        }
+      </select>
+    </label>
+    <button type="submit" class="primary" [disabled]="searching()">Buscar habitaciones</button>
+  </form>
+
+  @if (booked(); as reservation) {
+    <div class="success" role="status">
+      <h2>Reserva creada</h2>
+      <p>
+        Tu código es <strong class="code">{{ reservation.code }}</strong>. Habitación
+        {{ reservation.room?.number }}, del {{ reservation.checkIn | date: 'd MMM' }} al
+        {{ reservation.checkOut | date: 'd MMM y' }} ({{ reservation.nights }}
+        {{ reservation.nights === 1 ? 'noche' : 'noches' }}).
+      </p>
+      <p>
+        Total:
+        <strong>{{ reservation.total | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</strong>.
+        Queda pendiente hasta que recepción la confirme. Puedes cancelarla sin cargo hasta 48 horas
+        antes de la llegada.
+      </p>
+      <a routerLink="/reservas">Ver mis reservas</a>
+    </div>
+  }
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  @if (result(); as found) {
+    @if (found.rooms.length === 0) {
+      <p class="empty">
+        No hay habitaciones libres para esas fechas. Prueba con otras fechas o menos huéspedes.
+      </p>
+    } @else {
+      <p class="summary">
+        {{ found.rooms.length }}
+        {{ found.rooms.length === 1 ? 'habitación libre' : 'habitaciones libres' }} para
+        {{ found.nights }} {{ found.nights === 1 ? 'noche' : 'noches' }}. El total final incluye el
+        recargo de temporada alta si aplica.
+      </p>
+      @for (group of groups(); track group.name) {
+        <section class="room-type">
+          <h2>{{ group.name }}</h2>
+          <p class="type-info">
+            Hasta {{ group.type.capacity }}
+            {{ group.type.capacity === 1 ? 'huésped' : 'huéspedes' }} ·
+            {{ group.type.rate | currency: 'COP' : 'symbol-narrow' : '1.0-0' }} por noche
+          </p>
+          <ul class="rooms">
+            @for (room of group.rooms; track room.id) {
+              <li>
+                <span class="number">{{ room.number }}</span>
+                <button
+                  type="button"
+                  (click)="book(room)"
+                  [disabled]="bookingRoomId() !== null"
+                  [attr.aria-label]="'Reservar la habitación ' + room.number"
+                >
+                  {{ bookingRoomId() === room.id ? 'Reservando…' : 'Reservar' }}
+                </button>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+      @if (!auth.isLoggedIn()) {
+        <p class="hint">Para reservar te pediremos ingresar o crear tu cuenta.</p>
+      }
+    }
+  }
+</section>

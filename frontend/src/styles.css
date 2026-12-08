@@ -1,1 +1,193 @@
-/* You can add global styles to this file, and also import other style files */
+/* Paleta inspirada en una bahía del Pacífico: mar, espuma, arena y atardecer. */
+:root {
+  --navy: #14324a;
+  --sea: #1f7a8c;
+  --foam: #eef6f6;
+  --sand: #f6f0e4;
+  --amber: #d9962b;
+  --ink: #1c2b36;
+  --ink-soft: #55697a;
+  --line: #d7e1e6;
+  --surface: #ffffff;
+  --danger: #b3261e;
+
+  color-scheme: light;
+  font-family:
+    'Manrope',
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: #fbfcfc;
+}
+
+body {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+h1 {
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+  font-weight: 800;
+  margin: 0;
+}
+
+h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+a {
+  color: var(--sea);
+}
+
+.page {
+  max-width: 62rem;
+  margin: 2rem auto 3rem;
+  padding: 0 clamp(1rem, 4vw, 2rem);
+}
+
+.page.wide {
+  max-width: 90rem;
+}
+
+.lead {
+  color: var(--ink-soft);
+  max-width: 40rem;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+input,
+select {
+  font: inherit;
+  font-weight: 400;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid #b9c8d0;
+  border-radius: 0.4rem;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+button,
+.button {
+  font: inherit;
+  font-weight: 600;
+  padding: 0.5rem 1rem;
+  border: 1px solid #b9c8d0;
+  border-radius: 0.4rem;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+}
+
+button:hover:not(:disabled) {
+  border-color: var(--sea);
+}
+
+button.primary {
+  background: var(--sea);
+  border-color: var(--sea);
+  color: var(--surface);
+}
+
+button.primary:hover:not(:disabled) {
+  background: #19687a;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+button.link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--sea);
+  text-decoration: underline;
+}
+
+:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 2px;
+}
+
+.error {
+  color: var(--danger);
+}
+
+.field-error {
+  color: var(--danger);
+  font-weight: 400;
+}
+
+.notice {
+  padding: 0.75rem 1rem;
+  background: var(--foam);
+  border-left: 4px solid var(--sea);
+  border-radius: 0 0.4rem 0.4rem 0;
+}
+
+.empty,
+.hint {
+  color: var(--ink-soft);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Un color por estado de reserva: se usa en la tabla y en el calendario. */
+[data-status='Pendiente'] {
+  --status-fg: #b07415;
+  --status-bg: #fbeed6;
+}
+
+[data-status='Confirmada'] {
+  --status-fg: #1f7a8c;
+  --status-bg: #dcf0f3;
+}
+
+[data-status='En curso'] {
+  --status-fg: #14324a;
+  --status-bg: #dde6ee;
+}
+
+[data-status='Finalizada'] {
+  --status-fg: #6b7d8a;
+  --status-bg: #e9eef1;
+}
+
+[data-status='Cancelada'] {
+  --status-fg: #9b2c24;
+  --status-bg: #f8e1df;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

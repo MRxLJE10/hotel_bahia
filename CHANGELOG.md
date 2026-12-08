@@ -17,11 +17,15 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - RF-02: calendario mensual de ocupación para recepción (`GET /availability/calendar?month=YYYY-MM`), noche a noche por habitación, con el código, el estado y el huésped de cada reserva. Solo para el personal.
 - RF-09: dos reservas simultáneas de la misma habitación y fechas no pueden crearse las dos. La reserva se crea en una transacción que bloquea la habitación (`SELECT ... FOR UPDATE`) y la base lo impide además con la restricción `ex_reservations_room_overlap` (migración `PreventOverlappingReservations`, extensión `btree_gist`). La que pierde recibe 409.
 - Prueba automática de concurrencia (`test/concurrency.e2e-spec.ts`) que lanza reservas simultáneas contra PostgreSQL.
+- Frontend con navegación y rutas: ingreso y registro (`/ingresar`), reservar con habitaciones libres por fechas (`/reservar`), reservas del huésped y del personal con confirmación y cancelación (`/reservas`) y calendario mensual de ocupación (`/calendario`). El token JWT se envía en cada petición y las páginas del personal están protegidas por rol.
+- RF-04: pantalla de inventario (`/inventario`) para el personal. El Administrador crea, edita y elimina tipos de habitación y habitaciones, y cambia su estado; Recepción solo consulta.
 
 ### Cambiado
 - El inventario exige rol: crear, editar o eliminar tipos y habitaciones es solo para el Administrador; listar habitaciones, para el personal. El catálogo y la lectura de tipos siguen siendo públicos.
 - El backend necesita la variable `JWT_SECRET` (mínimo 32 caracteres).
 - El catálogo (`GET /catalog`) descuenta las habitaciones ya reservadas cuando se buscan fechas.
+- Cada tarjeta del catálogo tiene un botón «Reservar» que abre la reserva con ese tipo elegido.
+- El README explica `JWT_SECRET`, `seed:staff` y las pantallas por rol.
 
 ## [0.1.0] - 2026-01-12
 

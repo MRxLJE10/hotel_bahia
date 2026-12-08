@@ -1,0 +1,143 @@
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.heading h1::first-letter {
+  text-transform: uppercase;
+}
+
+.nav {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.legend {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  font-size: 0.9rem;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.swatch {
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 3px;
+  background: var(--status-fg);
+}
+
+.swatch.maintenance {
+  background: repeating-linear-gradient(45deg, var(--line) 0 3px, transparent 3px 6px);
+  border: 1px solid var(--line);
+}
+
+.grid-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  transition: opacity 0.15s;
+}
+
+.grid-wrap.loading {
+  opacity: 0.5;
+}
+
+.grid {
+  /* Ancho fijo por noche: los códigos no deforman las columnas. */
+  --day: 2.6rem;
+  --room: 7.5rem;
+  table-layout: fixed;
+  width: max(100%, calc(var(--room) + var(--days) * var(--day)));
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.8rem;
+}
+
+.grid th,
+.grid td {
+  height: 2.4rem;
+  padding: 0;
+  text-align: center;
+  border-bottom: 1px solid var(--line);
+}
+
+.grid thead th {
+  font-weight: 600;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.grid .weekend {
+  background: var(--sand);
+}
+
+.grid thead th.today {
+  color: var(--surface);
+  background: var(--navy);
+}
+
+.room-col {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  width: var(--room);
+  padding: 0 0.75rem !important;
+  text-align: left !important;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+}
+
+.room-col .number {
+  font-weight: 700;
+  font-size: 0.95rem;
+  margin-right: 0.4rem;
+}
+
+.room-col .type {
+  color: var(--ink-soft);
+}
+
+tr.maintenance td {
+  background: repeating-linear-gradient(45deg, var(--line) 0 3px, transparent 3px 8px);
+}
+
+/* Una reserva es una sola celda que abarca sus noches. */
+.busy {
+  padding: 3px 1px !important;
+}
+
+.bar {
+  display: block;
+  line-height: 1.85rem;
+  padding: 0 0.45rem;
+  border-radius: 6px;
+  background: var(--status-fg);
+  color: var(--surface);
+  font-weight: 700;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+tfoot .count {
+  font-weight: 700;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+tfoot th {
+  font-weight: 600;
+}

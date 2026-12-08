@@ -1,0 +1,101 @@
+<section class="page">
+  <div class="heading">
+    <h1>{{ auth.isStaff() ? 'Reservas' : 'Mis reservas' }}</h1>
+    @if (auth.isStaff()) {
+      <label class="filter">
+        Estado
+        <select [value]="filter()" (change)="setFilter($any($event.target).value)">
+          <option value="">Todos</option>
+          @for (status of statuses; track status) {
+            <option [value]="status">{{ status }}</option>
+          }
+        </select>
+      </label>
+    }
+  </div>
+
+  @if (notice(); as message) {
+    <p class="notice" role="status">{{ message }}</p>
+  }
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  @if (loading()) {
+    <p>Cargando reservas…</p>
+  } @else if (reservations().length === 0) {
+    <p class="empty">
+      @if (auth.isStaff()) {
+        No hay reservas con ese estado.
+      } @else {
+        Todavía no tienes reservas. <a routerLink="/reservar">Reserva una habitación</a>.
+      }
+    </p>
+  } @else {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Código</th>
+            @if (auth.isStaff()) {
+              <th scope="col">Huésped</th>
+            }
+            <th scope="col">Habitación</th>
+            <th scope="col">Fechas</th>
+            <th scope="col" class="num">Total</th>
+            <th scope="col">Estado</th>
+            <th scope="col"><span class="visually-hidden">Acciones</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of reservations(); track r.id) {
+            <tr>
+              <td class="code">{{ r.code }}</td>
+              @if (auth.isStaff()) {
+                <td>{{ r.guest.fullName || r.guest.email }}</td>
+              }
+              <td>
+                {{ r.room?.number }} <span class="muted">{{ r.room?.type }}</span>
+              </td>
+              <td>
+                {{ r.checkIn | date: 'd MMM' }} – {{ r.checkOut | date: 'd MMM y' }}
+                <span class="muted">{{ r.nights }} {{ r.nights === 1 ? 'noche' : 'noches' }}</span>
+              </td>
+              <td class="num">
+                {{ r.total | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}
+                @if (r.cancellationFee > 0) {
+                  <span class="muted"
+                    >cargo
+                    {{ r.cancellationFee | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</span
+                  >
+                }
+              </td>
+              <td>
+                <span class="status" [attr.data-status]="r.status">{{ r.status }}</span>
+              </td>
+              <td>
+                <div class="actions">
+                  @if (auth.isStaff() && r.status === 'Pendiente') {
+                    <button
+                      type="button"
+                      class="primary"
+                      (click)="confirm(r)"
+                      [disabled]="busyId() !== null"
+                    >
+                      Confirmar
+                    </button>
+                  }
+                  @if (canCancel(r.status)) {
+                    <button type="button" (click)="cancel(r)" [disabled]="busyId() !== null">
+                      Cancelar
+                    </button>
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

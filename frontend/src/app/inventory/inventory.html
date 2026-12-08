@@ -1,0 +1,234 @@
+<section class="page wide">
+  <h1>Inventario</h1>
+  <p class="lead">
+    Tipos de habitación y habitaciones del hotel.
+    @if (auth.isAdmin()) {
+      Una habitación en mantenimiento no se puede reservar.
+    } @else {
+      Solo el administrador puede hacer cambios.
+    }
+  </p>
+
+  @if (notice(); as message) {
+    <p class="notice" role="status">{{ message }}</p>
+  }
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  <section class="block" aria-labelledby="types-title">
+    <h2 id="types-title">Tipos de habitación</h2>
+
+    @if (types().length === 0) {
+      <p class="empty">No hay tipos de habitación.</p>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Nombre</th>
+              <th scope="col" class="num">Capacidad</th>
+              <th scope="col" class="num">Tarifa por noche</th>
+              <th scope="col">Amenidades</th>
+              @if (auth.isAdmin()) {
+                <th scope="col"><span class="visually-hidden">Acciones</span></th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (type of types(); track type.id) {
+              <tr [class.editing]="editingTypeId() === type.id">
+                <td class="strong">{{ type.name }}</td>
+                <td class="num">{{ type.capacity }}</td>
+                <td class="num">{{ type.rate | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
+                <td>{{ type.amenities.join(', ') || '—' }}</td>
+                @if (auth.isAdmin()) {
+                  <td>
+                    <div class="actions">
+                      <button type="button" (click)="editType(type)" [disabled]="busy()">
+                        Editar
+                      </button>
+                      <button type="button" (click)="removeType(type)" [disabled]="busy()">
+                        Eliminar
+                      </button>
+                    </div>
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    @if (auth.isAdmin()) {
+      <form class="editor" [formGroup]="typeForm" (ngSubmit)="saveType()">
+        <h3>{{ editingTypeId() ? 'Editar tipo' : 'Nuevo tipo' }}</h3>
+        <div class="fields">
+          <label>
+            Nombre
+            <input formControlName="name" maxlength="60" />
+            @if (typeForm.controls.name.touched && typeForm.controls.name.invalid) {
+              <span class="field-error">Escribe el nombre.</span>
+            }
+          </label>
+          <label>
+            Capacidad
+            <input type="number" formControlName="capacity" min="1" />
+            @if (typeForm.controls.capacity.touched && typeForm.controls.capacity.invalid) {
+              <span class="field-error">Mínimo 1 huésped.</span>
+            }
+          </label>
+          <label>
+            Tarifa por noche (COP)
+            <input type="number" formControlName="rate" min="0" step="1000" />
+            @if (typeForm.controls.rate.touched && typeForm.controls.rate.invalid) {
+              <span class="field-error">La tarifa no puede ser negativa.</span>
+            }
+          </label>
+          <label class="span">
+            Amenidades
+            <input formControlName="amenities" placeholder="Wi-Fi, TV, Minibar" />
+            <span class="hint">Separadas por comas.</span>
+          </label>
+          <label class="span">
+            Imágenes
+            <textarea formControlName="imageUrls" rows="2" placeholder="https://..."></textarea>
+            <span class="hint">Una URL por línea.</span>
+          </label>
+        </div>
+        <div class="actions start">
+          <button type="submit" class="primary" [disabled]="busy()">
+            {{ editingTypeId() ? 'Guardar cambios' : 'Crear tipo' }}
+          </button>
+          @if (editingTypeId()) {
+            <button type="button" (click)="cancelTypeEdit()">Cancelar</button>
+          }
+        </div>
+      </form>
+    }
+  </section>
+
+  <section class="block" aria-labelledby="rooms-title">
+    <div class="heading">
+      <h2 id="rooms-title">Habitaciones</h2>
+      <div class="filters">
+        <label>
+          Estado
+          <select [value]="statusFilter()" (change)="setStatusFilter($any($event.target).value)">
+            <option value="">Todos</option>
+            @for (status of statuses; track status) {
+              <option [value]="status">{{ status }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          Tipo
+          <select [value]="typeFilter()" (change)="setTypeFilter($any($event.target).value)">
+            <option value="">Todos</option>
+            @for (type of types(); track type.id) {
+              <option [value]="type.id">{{ type.name }}</option>
+            }
+          </select>
+        </label>
+      </div>
+    </div>
+
+    @if (loading()) {
+      <p>Cargando habitaciones…</p>
+    } @else if (rooms().length === 0) {
+      <p class="empty">No hay habitaciones con esos filtros.</p>
+    } @else {
+      <p class="hint">
+        {{ rooms().length }} {{ rooms().length === 1 ? 'habitación' : 'habitaciones' }}
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Número</th>
+              <th scope="col">Tipo</th>
+              <th scope="col">Estado</th>
+              @if (auth.isAdmin()) {
+                <th scope="col"><span class="visually-hidden">Acciones</span></th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (room of rooms(); track room.id) {
+              <tr>
+                <td class="strong">{{ room.number }}</td>
+                <td>{{ typeName(room) }}</td>
+                <td>
+                  @if (auth.isAdmin()) {
+                    <select
+                      [attr.aria-label]="'Estado de la habitación ' + room.number"
+                      [value]="room.status"
+                      [disabled]="busy()"
+                      (change)="changeStatus(room, $any($event.target))"
+                    >
+                      @for (status of statuses; track status) {
+                        <option [value]="status">{{ status }}</option>
+                      }
+                    </select>
+                  } @else {
+                    <span class="room-status" [attr.data-room-status]="room.status">{{
+                      room.status
+                    }}</span>
+                  }
+                </td>
+                @if (auth.isAdmin()) {
+                  <td>
+                    <div class="actions">
+                      <button type="button" (click)="removeRoom(room)" [disabled]="busy()">
+                        Eliminar
+                      </button>
+                    </div>
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    @if (auth.isAdmin()) {
+      <form class="editor" [formGroup]="roomForm" (ngSubmit)="createRoom()">
+        <h3>Nueva habitación</h3>
+        <div class="fields">
+          <label>
+            Número
+            <input formControlName="number" maxlength="10" />
+            @if (roomForm.controls.number.touched && roomForm.controls.number.invalid) {
+              <span class="field-error">Escribe el número.</span>
+            }
+          </label>
+          <label>
+            Tipo
+            <select formControlName="roomTypeId">
+              <option value="">Elige un tipo</option>
+              @for (type of types(); track type.id) {
+                <option [value]="type.id">{{ type.name }}</option>
+              }
+            </select>
+            @if (roomForm.controls.roomTypeId.touched && roomForm.controls.roomTypeId.invalid) {
+              <span class="field-error">Elige el tipo.</span>
+            }
+          </label>
+          <label>
+            Estado
+            <select formControlName="status">
+              @for (status of statuses; track status) {
+                <option [value]="status">{{ status }}</option>
+              }
+            </select>
+          </label>
+        </div>
+        <div class="actions start">
+          <button type="submit" class="primary" [disabled]="busy()">Crear habitación</button>
+        </div>
+      </form>
+    }
+  </section>
+</section>

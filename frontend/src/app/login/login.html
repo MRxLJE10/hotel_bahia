@@ -1,0 +1,65 @@
+<section class="page login">
+  <h1>{{ mode() === 'login' ? 'Ingresar' : 'Crear cuenta' }}</h1>
+  <p class="lead">
+    @if (mode() === 'login') {
+      Ingresa para reservar y ver tus reservas. El personal del hotel usa la cuenta que le entregó
+      la administración.
+    } @else {
+      Crea tu cuenta de huésped para reservar una habitación.
+    }
+  </p>
+
+  @if (expired) {
+    <p class="notice" role="status">Tu sesión venció. Vuelve a ingresar.</p>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (mode() === 'register') {
+      <label>
+        Nombre completo
+        <input formControlName="fullName" autocomplete="name" />
+        @if (invalid('fullName')) {
+          <span class="field-error">Escribe tu nombre.</span>
+        }
+      </label>
+    }
+    <label>
+      Correo
+      <input formControlName="email" type="email" autocomplete="email" />
+      @if (invalid('email')) {
+        <span class="field-error">Escribe un correo válido.</span>
+      }
+    </label>
+    <label>
+      Contraseña
+      <input
+        formControlName="password"
+        type="password"
+        [attr.autocomplete]="mode() === 'login' ? 'current-password' : 'new-password'"
+      />
+      @if (invalid('password')) {
+        <span class="field-error">
+          {{ mode() === 'register' ? 'Usa al menos 8 caracteres.' : 'Escribe tu contraseña.' }}
+        </span>
+      }
+    </label>
+
+    @if (error(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
+    }
+
+    <button type="submit" class="primary" [disabled]="sending()">
+      {{ mode() === 'login' ? 'Ingresar' : 'Crear cuenta' }}
+    </button>
+  </form>
+
+  <p class="switch">
+    @if (mode() === 'login') {
+      ¿Primera vez en el hotel?
+      <button type="button" class="link" (click)="setMode('register')">Crea tu cuenta</button>
+    } @else {
+      ¿Ya tienes cuenta?
+      <button type="button" class="link" (click)="setMode('login')">Ingresa</button>
+    }
+  </p>
+</section>
