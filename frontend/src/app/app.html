@@ -1,12 +1,45 @@
+<header class="topbar">
+  <a routerLink="/" class="brand">Hotel Bahía</a>
+  <nav aria-label="Principal">
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+      >Habitaciones</a
+    >
+    <a routerLink="/reservar" routerLinkActive="active">Reservar</a>
+    @if (auth.isLoggedIn()) {
+      <a routerLink="/reservas" routerLinkActive="active">
+        {{ auth.isStaff() ? 'Reservas' : 'Mis reservas' }}
+      </a>
+    }
+    @if (auth.isStaff()) {
+      <a routerLink="/calendario" routerLinkActive="active">Ocupación</a>
+      <a routerLink="/inventario" routerLinkActive="active">Inventario</a>
+    }
+  </nav>
+  <div class="account">
+    @if (auth.user(); as user) {
+      <span class="who">
+        {{ user.fullName }}
+        @if (auth.isStaff()) {
+          <span class="role">{{ user.role }}</span>
+        }
+      </span>
+      <button type="button" class="link" (click)="logout()">Salir</button>
+    } @else {
+      <a routerLink="/ingresar" class="button">Ingresar</a>
+    }
+  </div>
+</header>
+
 <main>
-  <h1>Hotel Bahía</h1>
+  <router-outlet />
+</main>
+
+<footer class="footer">
   @if (error()) {
     <p>No se pudo conectar con el backend.</p>
   } @else if (info(); as data) {
-    <p>Versión: {{ data.version }}</p>
-    <p>Commit: {{ data.commit }}</p>
+    <p>Versión: {{ data.version }} · Commit: {{ data.commit }}</p>
   } @else {
     <p>Cargando...</p>
   }
-  <app-catalog />
-</main>
+</footer>
