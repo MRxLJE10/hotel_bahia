@@ -1,12 +1,13 @@
 import { CurrencyPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { CatalogFilters, CatalogItem } from './catalog.models';
 import { CatalogService } from './catalog.service';
 
 @Component({
   selector: 'app-catalog',
-  imports: [CurrencyPipe],
+  imports: [CurrencyPipe, RouterLink],
   templateUrl: './catalog.html',
   styleUrl: './catalog.css',
 })
