@@ -1,6 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
+import { AvailabilityService } from '../../availability/availability.service';
 import { RoomStatus } from '../entities/room-status.enum';
 import { RoomType } from '../entities/room-type.entity';
 import { Room } from '../entities/room.entity';
@@ -41,8 +42,10 @@ const roomTypes = [
 
 describe('CatalogService', () => {
   let service: CatalogService;
+  let reservedRoomIds: jest.Mock;
 
   beforeEach(async () => {
+    reservedRoomIds = jest.fn().mockResolvedValue(new Set<string>());
     const moduleRef = await Test.createTestingModule({
       providers: [
         CatalogService,
@@ -50,6 +53,7 @@ describe('CatalogService', () => {
           provide: getRepositoryToken(RoomType),
           useValue: { find: () => Promise.resolve(roomTypes) },
         },
+        { provide: AvailabilityService, useValue: { reservedRoomIds } },
       ],
     }).compile();
     service = moduleRef.get(CatalogService);
@@ -85,6 +89,25 @@ describe('CatalogService', () => {
     await expect(
       names({ checkIn: '2026-12-10', checkOut: '2026-12-12' }),
     ).resolves.toHaveLength(3);
+  });
+
+  it('sin fechas no consulta las reservas', async () => {
+    await service.search({});
+    expect(reservedRoomIds).not.toHaveBeenCalled();
+  });
+
+  it('descuenta las habitaciones reservadas en las fechas buscadas', async () => {
+    // Sencilla-0 y Familiar-0 están reservadas: Familiar se queda sin habitaciones.
+    reservedRoomIds.mockResolvedValue(new Set(['Sencilla-0', 'Familiar-0']));
+    const items = await service.search({
+      checkIn: '2026-12-10',
+      checkOut: '2026-12-12',
+    });
+    expect(reservedRoomIds).toHaveBeenCalledWith('2026-12-10', '2026-12-12');
+    expect(items.map((item) => [item.name, item.availableRooms])).toEqual([
+      ['Sencilla', 1],
+      ['Doble', 1],
+    ]);
   });
 
   it('rechaza un rango de precio invertido', async () => {

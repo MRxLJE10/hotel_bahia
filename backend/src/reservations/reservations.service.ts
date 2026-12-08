@@ -10,7 +10,6 @@ import {
   FindOptionsWhere,
   In,
   LessThan,
-  MoreThan,
   MoreThanOrEqual,
   Repository,
 } from 'typeorm';
@@ -31,6 +30,7 @@ import { CreateReservationDto } from './dto/create-reservation.dto';
 import { FindReservationsQueryDto } from './dto/find-reservations-query.dto';
 import { Reservation } from './entities/reservation.entity';
 import { quoteStay } from './pricing';
+import { overlapsStay } from './overlap';
 import { generateReservationCode } from './reservation-code';
 import {
   ACTIVE_STATUSES,
@@ -38,7 +38,7 @@ import {
   ReservationStatus,
 } from './reservation-status';
 import { toReservationView, ReservationView } from './reservation-view';
-import { hotelToday, MAX_NIGHTS, nightsBetween } from './stay';
+import { hotelToday, stayError } from './stay';
 
 const CODE_ATTEMPTS = 5;
 const RELATIONS = { room: { roomType: true }, guest: true } as const;
@@ -170,21 +170,12 @@ export class ReservationsService {
   }
 
   private assertValidDates(checkIn: string, checkOut: string): void {
-    if (checkIn < hotelToday(this.clock())) {
-      throw new BadRequestException('checkIn no puede ser una fecha pasada');
-    }
-    const nights = nightsBetween(checkIn, checkOut);
-    if (nights < 1) {
-      throw new BadRequestException('checkOut debe ser posterior a checkIn');
-    }
-    if (nights > MAX_NIGHTS) {
-      throw new BadRequestException(
-        `La estadía máxima es de ${MAX_NIGHTS} noches`,
-      );
+    const error = stayError(checkIn, checkOut, hotelToday(this.clock()));
+    if (error) {
+      throw new BadRequestException(error);
     }
   }
 
-  // Dos estadías [a, b) y [c, d) se solapan si a < d y c < b.
   private async overlaps(
     roomId: string,
     checkIn: string,
@@ -194,8 +185,7 @@ export class ReservationsService {
       where: {
         roomId,
         status: In([...ACTIVE_STATUSES]),
-        checkIn: LessThan(checkOut),
-        checkOut: MoreThan(checkIn),
+        ...overlapsStay(checkIn, checkOut),
       },
     });
     return count > 0;

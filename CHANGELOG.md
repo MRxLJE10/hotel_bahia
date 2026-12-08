@@ -13,10 +13,13 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - RF-03: total calculado noche a noche con recargo de temporada alta. Tabla `seasons` con 3 temporadas semilla (el CRUD queda para P5).
 - RF-03: cancelación sin cargo hasta 48 h antes del check-in (15:00, hora de Colombia); después se cobra una noche (valor promedio por noche).
 - Confirmar reservas es solo para el personal; cada huésped ve únicamente sus reservas.
+- RF-02: habitaciones libres por rango de fechas (`GET /availability?checkIn&checkOut`, con filtros opcionales `guests` y `type`). Es pública y omite las habitaciones en mantenimiento o ya reservadas.
+- RF-02: calendario mensual de ocupación para recepción (`GET /availability/calendar?month=YYYY-MM`), noche a noche por habitación, con el código, el estado y el huésped de cada reserva. Solo para el personal.
 
 ### Cambiado
 - El inventario exige rol: crear, editar o eliminar tipos y habitaciones es solo para el Administrador; listar habitaciones, para el personal. El catálogo y la lectura de tipos siguen siendo públicos.
 - El backend necesita la variable `JWT_SECRET` (mínimo 32 caracteres).
+- El catálogo (`GET /catalog`) descuenta las habitaciones ya reservadas cuando se buscan fechas.
 
 ## [0.1.0] - 2026-01-12
 

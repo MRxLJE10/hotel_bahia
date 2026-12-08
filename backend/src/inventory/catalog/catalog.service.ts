@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { AvailabilityService } from '../../availability/availability.service';
 import { isBookable } from '../entities/room-status.enum';
 import { RoomType } from '../entities/room-type.entity';
 import { CatalogItem } from './catalog-item';
@@ -11,6 +12,7 @@ export class CatalogService {
   constructor(
     @InjectRepository(RoomType)
     private readonly repository: Repository<RoomType>,
+    private readonly availability: AvailabilityService,
   ) {}
 
   async search(query: CatalogQueryDto): Promise<CatalogItem[]> {
@@ -20,9 +22,14 @@ export class CatalogService {
       relations: { rooms: true },
       order: { rate: 'ASC' },
     });
+    // Con fechas, no cuentan las habitaciones ya reservadas en ese rango (RF-02).
+    const reserved =
+      query.checkIn !== undefined && query.checkOut !== undefined
+        ? await this.availability.reservedRoomIds(query.checkIn, query.checkOut)
+        : new Set<string>();
     return roomTypes
       .filter((roomType) => this.matches(roomType, query))
-      .map((roomType) => this.toItem(roomType))
+      .map((roomType) => this.toItem(roomType, reserved))
       .filter((item) => item.availableRooms > 0);
   }
 
@@ -45,8 +52,6 @@ export class CatalogService {
     ) {
       throw new BadRequestException('checkOut debe ser posterior a checkIn');
     }
-    // TODO RF-02/RF-03: al existir reservas, descontar las que se solapen
-    // con checkIn/checkOut al contar las habitaciones disponibles.
   }
 
   private matches(roomType: RoomType, query: CatalogQueryDto): boolean {
@@ -59,7 +64,7 @@ export class CatalogService {
     );
   }
 
-  private toItem(roomType: RoomType): CatalogItem {
+  private toItem(roomType: RoomType, reserved: Set<string>): CatalogItem {
     return {
       id: roomType.id,
       name: roomType.name,
@@ -67,8 +72,9 @@ export class CatalogService {
       rate: roomType.rate,
       amenities: roomType.amenities,
       imageUrls: roomType.imageUrls,
-      availableRooms: roomType.rooms.filter((room) => isBookable(room.status))
-        .length,
+      availableRooms: roomType.rooms.filter(
+        (room) => isBookable(room.status) && !reserved.has(room.id),
+      ).length,
     };
   }
 }
