@@ -9,6 +9,7 @@ import { VersionModule } from './version/version.module';
 import { MetricsModule } from './metrics/metrics.module';
 import { RoomsModule } from './inventory/rooms/rooms.module';
 import { CatalogModule } from './inventory/catalog/catalog.module';
+import { ReservationsModule } from './reservations/reservations.module';
 @Module({
   imports: [
     AuthModule,
@@ -19,6 +20,7 @@ import { CatalogModule } from './inventory/catalog/catalog.module';
     HealthModule,
     VersionModule,
     MetricsModule,
+    ReservationsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

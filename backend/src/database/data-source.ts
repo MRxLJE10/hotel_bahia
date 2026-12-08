@@ -2,6 +2,8 @@ import 'dotenv/config';
 import { join } from 'path';
 import { DataSource } from 'typeorm';
 import { User } from '../auth/entities/user.entity';
+import { Reservation } from '../reservations/entities/reservation.entity';
+import { Season } from '../seasons/season.entity';
 import { Room } from '../inventory/entities/room.entity';
 import { RoomType } from '../inventory/entities/room-type.entity';
 
@@ -12,7 +14,7 @@ export const AppDataSource = new DataSource({
   username: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
-  entities: [RoomType, Room, User],
+  entities: [RoomType, Room, User, Season, Reservation],
   migrations: [join(__dirname, 'migrations', '*.{ts,js}')],
   synchronize: false,
 });

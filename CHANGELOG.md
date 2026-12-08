@@ -9,6 +9,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - RF-08: registro de huéspedes (`POST /auth/register`), inicio de sesión con JWT (`POST /auth/login`) y perfil (`GET /auth/me`).
 - Roles Huésped, Recepcionista y Administrador con el decorador `@Auth(...roles)`.
 - Migración `CreateUsers` y script `npm run seed:staff` que crea las cuentas del personal desde variables de entorno.
+- RF-03: reservas (`/reservations`) con validación de fechas, capacidad, mantenimiento y solapamiento; código único `BAH-XXXXXX`; estados Pendiente, Confirmada, En curso, Finalizada y Cancelada.
+- RF-03: total calculado noche a noche con recargo de temporada alta. Tabla `seasons` con 3 temporadas semilla (el CRUD queda para P5).
+- RF-03: cancelación sin cargo hasta 48 h antes del check-in (15:00, hora de Colombia); después se cobra una noche (valor promedio por noche).
+- Confirmar reservas es solo para el personal; cada huésped ve únicamente sus reservas.
 
 ### Cambiado
 - El inventario exige rol: crear, editar o eliminar tipos y habitaciones es solo para el Administrador; listar habitaciones, para el personal. El catálogo y la lectura de tipos siguen siendo públicos.
