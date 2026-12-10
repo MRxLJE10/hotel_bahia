@@ -5,6 +5,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+## [0.2.0] - 2026-12-10
+
 ### Añadido
 - RF-08: registro de huéspedes (`POST /auth/register`), inicio de sesión con JWT (`POST /auth/login`) y perfil (`GET /auth/me`).
 - Roles Huésped, Recepcionista y Administrador con el decorador `@Auth(...roles)`.
@@ -24,8 +26,14 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - Pantalla de dotación (`/dotacion`) para el personal: alertas, existencias y reposición por habitación, consumos del minibar por código de reserva y, para el Administrador, gestión de ítems.
 - Frontend con navegación y rutas: ingreso y registro (`/ingresar`), reservar con habitaciones libres por fechas (`/reservar`), reservas del huésped y del personal con confirmación y cancelación (`/reservas`) y calendario mensual de ocupación (`/calendario`). El token JWT se envía en cada petición y las páginas del personal están protegidas por rol.
 - RF-04: pantalla de inventario (`/inventario`) para el personal. El Administrador crea, edita y elimina tipos de habitación y habitaciones, y cambia su estado; Recepción solo consulta.
+- Dockerfile por etapas del backend: compila en una etapa y deja en la imagen final solo `dist/` y las dependencias de producción. Corre con el usuario `node` (sin privilegios), tiene `HEALTHCHECK` contra `/health` y aplica las migraciones pendientes al arrancar (`RUN_MIGRATIONS=false` lo desactiva). El commit de `/version` llega con `--build-arg GIT_COMMIT`.
+- Dockerfile del frontend: compila Angular y lo sirve con nginx sin privilegios en el puerto 8080, con `HEALTHCHECK` y soporte para recargar cualquier ruta.
+- `compose.yaml` que levanta PostgreSQL 16, la API y el frontend en local con `docker compose up --build`, a partir de un `.env` en la raíz (plantilla `.env.example`).
+- `.nvmrc` con la versión mínima de Node del equipo (24.15).
+- Workflow `release.yml`: al subir una etiqueta `v*` valida que coincida con la versión de `backend/package.json` y `frontend/package.json`, compila ambos, publica en GitHub Releases `hotel-bahia-vX.Y.Z.zip` (artefactos compilados), `hotel-bahia-vX.Y.Z-src.zip` (código fuente) y `SHA256SUMS.txt`, y toma las notas de la sección de esa versión en este CHANGELOG.
 
 ### Cambiado
+- La versión del backend y del frontend pasa a 0.2.0 (antes 0.0.1 y 0.0.0), así que `/version` y el pie del frontend coinciden con la etiqueta publicada.
 - El inventario exige rol: crear, editar o eliminar tipos y habitaciones es solo para el Administrador; listar habitaciones, para el personal. El catálogo y la lectura de tipos siguen siendo públicos.
 - El backend necesita la variable `JWT_SECRET` (mínimo 32 caracteres).
 - El catálogo (`GET /catalog`) descuenta las habitaciones ya reservadas cuando se buscan fechas.
