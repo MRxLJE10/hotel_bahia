@@ -28,6 +28,11 @@ export class ReceptionService {
     return this.http.patch<Reservation>(`${this.url}/${id}/change-room`, body);
   }
 
+  // Cuenta de la reserva (hospedaje + consumos) en PDF.
+  accountPdf(id: string): Observable<Blob> {
+    return this.http.get(`${this.url}/${id}/account/pdf`, { responseType: 'blob' });
+  }
+
   roomChanges(id: string): Observable<RoomChange[]> {
     return this.http.get<RoomChange[]>(`${this.url}/${id}/room-changes`);
   }

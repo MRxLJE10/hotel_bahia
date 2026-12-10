@@ -15,6 +15,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - RF-06: check-out (`PATCH /reservations/:id/check-out`): pasa la reserva a Finalizada y deja la habitación En limpieza. Guarda la hora real de llegada y de salida.
 - RF-06: cambio de habitación (`PATCH /reservations/:id/change-room`) para reservas confirmadas o en curso, con las habitaciones disponibles en `GET /reservations/:id/room-options` (libres en esas fechas, con capacidad y sin mantenimiento) y el historial en `GET /reservations/:id/room-changes`. El total de la reserva no cambia. Migración `AddReception`, solo aditiva.
 - Pantalla de recepción (`/recepcion`) para el personal: llegadas para check-in, huéspedes alojados para check-out, cambio de habitación con motivo y próximas llegadas.
+- RF-06: cuenta de la reserva (`GET /reservations/:id/account`) con hospedaje (total de la reserva, con recargo de temporada), consumos del minibar, cambios de habitación y total. Una reserva cancelada solo muestra el cargo por cancelación.
+- RF-06: cuenta en PDF (`GET /reservations/:id/account/pdf`), generada con `pdfkit`, que se descarga como `cuenta-BAH-XXXXXX.pdf`. En `/recepcion`, botón «Ver cuenta» para los huéspedes alojados y «Descargar cuenta» justo después del check-out.
 
 ## [0.2.0] - 2026-12-10
 

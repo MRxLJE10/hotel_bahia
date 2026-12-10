@@ -13,6 +13,7 @@ import { CatalogModule } from './inventory/catalog/catalog.module';
 import { ReservationsModule } from './reservations/reservations.module';
 import { SuppliesModule } from './supplies/supplies.module';
 import { ReceptionModule } from './reception/reception.module';
+import { AccountModule } from './account/account.module';
 @Module({
   imports: [
     AuthModule,
@@ -27,6 +28,7 @@ import { ReceptionModule } from './reception/reception.module';
     AvailabilityModule,
     SuppliesModule,
     ReceptionModule,
+    AccountModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -11,6 +11,23 @@
   @if (error(); as message) {
     <p class="error" role="alert">{{ message }}</p>
   }
+  @if (lastCheckOut(); as out) {
+    <div class="checkout-done">
+      <p>
+        Salida registrada: <strong>{{ out.code }}</strong> ·
+        {{ out.guest.fullName || out.guest.email }}
+      </p>
+      <button
+        type="button"
+        class="primary"
+        (click)="downloadAccount(out)"
+        [disabled]="busyId() !== null"
+        [attr.aria-label]="'Descargar cuenta de ' + out.code + ' en PDF'"
+      >
+        Descargar cuenta
+      </button>
+    </div>
+  }
 
   <ng-template #movePanel let-res>
     <tr class="move-row">
@@ -185,6 +202,14 @@
                         [attr.aria-label]="'Cambiar habitación de ' + res.code"
                       >
                         Cambiar habitación
+                      </button>
+                      <button
+                        type="button"
+                        (click)="downloadAccount(res)"
+                        [disabled]="busyId() !== null"
+                        [attr.aria-label]="'Ver cuenta de ' + res.code + ' en PDF'"
+                      >
+                        Ver cuenta
                       </button>
                       <button
                         type="button"

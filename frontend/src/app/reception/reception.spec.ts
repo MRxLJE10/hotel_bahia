@@ -139,6 +139,35 @@ describe('Reception', () => {
     flushLists([reservation(), upcoming], []);
     await render();
     expect(root().querySelector('[role="status"]')?.textContent).toContain('quedó en limpieza');
+
+    // Tras la salida queda a mano la descarga de la cuenta.
+    const click = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => undefined);
+    URL.createObjectURL = vi.fn(() => 'blob:cuenta');
+    URL.revokeObjectURL = vi.fn();
+    byLabel('Descargar cuenta de BAH-XYZ789 en PDF')?.click();
+    http
+      .expectOne(`${url}/res2/account/pdf`)
+      .flush(new Blob(['%PDF-1.3'], { type: 'application/pdf' }));
+    await render();
+    expect(click).toHaveBeenCalled();
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:cuenta');
+    expect(root().querySelector('[role="status"]')?.textContent).toContain(
+      'Cuenta de BAH-XYZ789 descargada',
+    );
+  });
+
+  it('muestra el error si no se puede generar la cuenta', async () => {
+    await setup();
+    byLabel('Ver cuenta de BAH-XYZ789 en PDF')?.click();
+    http
+      .expectOne(`${url}/res2/account/pdf`)
+      .flush(new Blob(['x']), { status: 500, statusText: 'Server Error' });
+    await render();
+    expect(root().querySelector('[role="alert"]')?.textContent).toContain(
+      'No se pudo generar la cuenta',
+    );
   });
 
   it('cambia de habitación a un huésped alojado', async () => {
