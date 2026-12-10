@@ -1,0 +1,91 @@
+name: Release
+
+# Se ejecuta al subir una etiqueta SemVer: git tag v0.2.0 && git push origin v0.2.0
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write # necesario para crear la release y subir sus archivos
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Publicar release
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Validar la etiqueta contra package.json
+        run: |
+          VERSION="${TAG#v}"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::La etiqueta $TAG no sigue SemVer (vMAYOR.MENOR.PARCHE)"
+            exit 1
+          fi
+          for app in backend frontend; do
+            PKG=$(node -p "require('./$app/package.json').version")
+            if [ "$PKG" != "$VERSION" ]; then
+              echo "::error::$app/package.json tiene la versión $PKG pero la etiqueta es $TAG"
+              exit 1
+            fi
+          done
+
+      - name: Compilar backend
+        working-directory: backend
+        run: |
+          npm ci
+          npm run build
+          find dist -name '*.d.ts' -delete
+
+      - name: Compilar frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Empaquetar artefactos
+        run: |
+          NAME="hotel-bahia-${TAG}"
+          mkdir -p "pkg/$NAME/backend" "pkg/$NAME/frontend"
+          cp -r backend/dist backend/package.json backend/package-lock.json "pkg/$NAME/backend/"
+          cp -r frontend/dist/frontend/browser/. "pkg/$NAME/frontend/"
+          cp README.md CHANGELOG.md compose.yaml .env.example "pkg/$NAME/"
+          (cd pkg && zip -qr "../$NAME.zip" "$NAME")
+          # Código fuente exacto de la etiqueta
+          git archive --format=zip --prefix="$NAME-src/" -o "$NAME-src.zip" "$TAG"
+          sha256sum "$NAME.zip" "$NAME-src.zip" > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Extraer las notas del CHANGELOG
+        run: |
+          awk -v v="$VERSION" '
+            index($0, "## [" v "]") == 1 { found = 1; next }
+            found && /^## \[/ { exit }
+            found { print }
+          ' CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then
+            echo "::warning::CHANGELOG.md no tiene la sección [$VERSION]; se usan notas generadas"
+          fi
+          cat notes.md
+
+      - name: Crear la release en GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NAME="hotel-bahia-${TAG}"
+          ARGS=(--title "Hotel Bahía $TAG")
+          if [ -s notes.md ]; then ARGS+=(--notes-file notes.md); else ARGS+=(--generate-notes); fi
+          if [[ "$VERSION" == *-* ]]; then ARGS+=(--prerelease); fi
+          gh release create "$TAG" "$NAME.zip" "$NAME-src.zip" SHA256SUMS.txt "${ARGS[@]}"

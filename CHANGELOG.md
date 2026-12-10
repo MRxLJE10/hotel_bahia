@@ -6,17 +6,6 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 ## [Sin publicar]
 
 ### Añadido
-- RF-08: registro de huéspedes (`POST /auth/register`), inicio de sesión con JWT (`POST /auth/login`) y perfil (`GET /auth/me`).
-- Roles Huésped, Recepcionista y Administrador con el decorador `@Auth(...roles)`.
-- Migración `CreateUsers` y script `npm run seed:staff` que crea las cuentas del personal desde variables de entorno.
-- RF-03: reservas (`/reservations`) con validación de fechas, capacidad, mantenimiento y solapamiento; código único `BAH-XXXXXX`; estados Pendiente, Confirmada, En curso, Finalizada y Cancelada.
-- RF-03: total calculado noche a noche con recargo de temporada alta. Tabla `seasons` con 3 temporadas semilla (el CRUD queda para P5).
-- RF-03: cancelación sin cargo hasta 48 h antes del check-in (15:00, hora de Colombia); después se cobra una noche (valor promedio por noche).
-- Confirmar reservas es solo para el personal; cada huésped ve únicamente sus reservas.
-- RF-02: habitaciones libres por rango de fechas (`GET /availability?checkIn&checkOut`, con filtros opcionales `guests` y `type`). Es pública y omite las habitaciones en mantenimiento o ya reservadas.
-- RF-02: calendario mensual de ocupación para recepción (`GET /availability/calendar?month=YYYY-MM`), noche a noche por habitación, con el código, el estado y el huésped de cada reserva. Solo para el personal.
-- RF-09: dos reservas simultáneas de la misma habitación y fechas no pueden crearse las dos. La reserva se crea en una transacción que bloquea la habitación (`SELECT ... FOR UPDATE`) y la base lo impide además con la restricción `ex_reservations_room_overlap` (migración `PreventOverlappingReservations`, extensión `btree_gist`). La que pierde recibe 409.
-- Prueba automática de concurrencia (`test/concurrency.e2e-spec.ts`) que lanza reservas simultáneas contra PostgreSQL.
 - RF-05: dotación por habitación. Ítems de lencería, aseo y minibar (`/supplies`) con precio y mínimo por habitación; el personal los consulta y solo el Administrador los crea o edita. Migración `CreateSupplies` con 6 ítems semilla y existencias iniciales en todas las habitaciones.
 - RF-05: existencias por habitación (`GET /supplies/rooms/:roomId`) y reposición (`PUT /supplies/rooms/:roomId/:itemId`).
 - RF-05: alerta de existencias bajas (`GET /supplies/alerts`): toda habitación con un ítem en su mínimo o por debajo.
@@ -28,10 +17,31 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - Pantalla de recepción (`/recepcion`) para el personal: llegadas para check-in, huéspedes alojados para check-out, cambio de habitación con motivo y próximas llegadas.
 - RF-06: cuenta de la reserva (`GET /reservations/:id/account`) con hospedaje (total de la reserva, con recargo de temporada), consumos del minibar, cambios de habitación y total. Una reserva cancelada solo muestra el cargo por cancelación.
 - RF-06: cuenta en PDF (`GET /reservations/:id/account/pdf`), generada con `pdfkit`, que se descarga como `cuenta-BAH-XXXXXX.pdf`. En `/recepcion`, botón «Ver cuenta» para los huéspedes alojados y «Descargar cuenta» justo después del check-out.
+
+## [0.2.0] - 2026-12-10
+
+### Añadido
+- RF-08: registro de huéspedes (`POST /auth/register`), inicio de sesión con JWT (`POST /auth/login`) y perfil (`GET /auth/me`).
+- Roles Huésped, Recepcionista y Administrador con el decorador `@Auth(...roles)`.
+- Migración `CreateUsers` y script `npm run seed:staff` que crea las cuentas del personal desde variables de entorno.
+- RF-03: reservas (`/reservations`) con validación de fechas, capacidad, mantenimiento y solapamiento; código único `BAH-XXXXXX`; estados Pendiente, Confirmada, En curso, Finalizada y Cancelada.
+- RF-03: total calculado noche a noche con recargo de temporada alta. Tabla `seasons` con 3 temporadas semilla (el CRUD queda para P5).
+- RF-03: cancelación sin cargo hasta 48 h antes del check-in (15:00, hora de Colombia); después se cobra una noche (valor promedio por noche).
+- Confirmar reservas es solo para el personal; cada huésped ve únicamente sus reservas.
+- RF-02: habitaciones libres por rango de fechas (`GET /availability?checkIn&checkOut`, con filtros opcionales `guests` y `type`). Es pública y omite las habitaciones en mantenimiento o ya reservadas.
+- RF-02: calendario mensual de ocupación para recepción (`GET /availability/calendar?month=YYYY-MM`), noche a noche por habitación, con el código, el estado y el huésped de cada reserva. Solo para el personal.
+- RF-09: dos reservas simultáneas de la misma habitación y fechas no pueden crearse las dos. La reserva se crea en una transacción que bloquea la habitación (`SELECT ... FOR UPDATE`) y la base lo impide además con la restricción `ex_reservations_room_overlap` (migración `PreventOverlappingReservations`, extensión `btree_gist`). La que pierde recibe 409.
+- Prueba automática de concurrencia (`test/concurrency.e2e-spec.ts`) que lanza reservas simultáneas contra PostgreSQL.
 - Frontend con navegación y rutas: ingreso y registro (`/ingresar`), reservar con habitaciones libres por fechas (`/reservar`), reservas del huésped y del personal con confirmación y cancelación (`/reservas`) y calendario mensual de ocupación (`/calendario`). El token JWT se envía en cada petición y las páginas del personal están protegidas por rol.
 - RF-04: pantalla de inventario (`/inventario`) para el personal. El Administrador crea, edita y elimina tipos de habitación y habitaciones, y cambia su estado; Recepción solo consulta.
+- Dockerfile por etapas del backend: compila en una etapa y deja en la imagen final solo `dist/` y las dependencias de producción. Corre con el usuario `node` (sin privilegios), tiene `HEALTHCHECK` contra `/health` y aplica las migraciones pendientes al arrancar (`RUN_MIGRATIONS=false` lo desactiva). El commit de `/version` llega con `--build-arg GIT_COMMIT`.
+- Dockerfile del frontend: compila Angular y lo sirve con nginx sin privilegios en el puerto 8080, con `HEALTHCHECK` y soporte para recargar cualquier ruta.
+- `compose.yaml` que levanta PostgreSQL 16, la API y el frontend en local con `docker compose up --build`, a partir de un `.env` en la raíz (plantilla `.env.example`).
+- `.nvmrc` con la versión mínima de Node del equipo (24.15).
+- Workflow `release.yml`: al subir una etiqueta `v*` valida que coincida con la versión de `backend/package.json` y `frontend/package.json`, compila ambos, publica en GitHub Releases `hotel-bahia-vX.Y.Z.zip` (artefactos compilados), `hotel-bahia-vX.Y.Z-src.zip` (código fuente) y `SHA256SUMS.txt`, y toma las notas de la sección de esa versión en este CHANGELOG.
 
 ### Cambiado
+- La versión del backend y del frontend pasa a 0.2.0 (antes 0.0.1 y 0.0.0), así que `/version` y el pie del frontend coinciden con la etiqueta publicada.
 - El inventario exige rol: crear, editar o eliminar tipos y habitaciones es solo para el Administrador; listar habitaciones, para el personal. El catálogo y la lectura de tipos siguen siendo públicos.
 - El backend necesita la variable `JWT_SECRET` (mínimo 32 caracteres).
 - El catálogo (`GET /catalog`) descuenta las habitaciones ya reservadas cuando se buscan fechas.

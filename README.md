@@ -70,6 +70,33 @@ npm start
 - Backend: http://localhost:3000/version
 - Backend: http://localhost:3000/metrics
 
+## Puesta en marcha con Docker Compose
+
+Levanta PostgreSQL, la API y el frontend con un solo comando. Solo necesitas Docker Desktop encendido.
+
+```bash
+cp .env.example .env
+```
+
+Abre `.env` (en la raíz del repositorio) y completa `DB_PASSWORD` y `JWT_SECRET` (mínimo 32 caracteres). Las cuentas del personal son opcionales. Luego:
+
+```bash
+GIT_COMMIT=$(git rev-parse --short HEAD) docker compose up --build
+```
+
+- Frontend: http://localhost:4200
+- Backend: http://localhost:3000/health y http://localhost:3000/version
+
+La API aplica las migraciones al arrancar. Para crear las cuentas del personal:
+
+```bash
+docker compose exec api node dist/database/seed-staff.js
+```
+
+Para apagar todo: `docker compose down` (agrega `-v` para borrar también los datos de PostgreSQL).
+
+Compose publica PostgreSQL en el puerto 5433, el mismo del contenedor `hotel-pg` de la sección anterior: no los tengas encendidos a la vez.
+
 ## Pantallas del frontend
 
 | Ruta | Qué hace | Quién entra |
@@ -96,6 +123,23 @@ npm run test:e2e      # e2e (necesitan PostgreSQL encendido y las migraciones ap
 cd frontend
 npm run test:ci
 ```
+
+## Cómo se publica una versión
+
+El proyecto usa [SemVer](https://semver.org/lang/es/). Para publicar, por ejemplo, la versión 0.2.0:
+
+1. En una rama, sube la versión en `backend/package.json` y `frontend/package.json` (`npm version 0.2.0 --no-git-tag-version` dentro de cada carpeta).
+2. En `CHANGELOG.md`, pasa lo de «Sin publicar» a una sección `## [0.2.0] - AAAA-MM-DD`.
+3. Abre la PR, que otro integrante la revise y haz el merge a `main`.
+4. Desde `main` actualizado, crea y sube la etiqueta:
+
+   ```bash
+   git checkout main && git pull
+   git tag -a v0.2.0 -m "v0.2.0"
+   git push origin v0.2.0
+   ```
+
+El workflow `release.yml` valida que la etiqueta coincida con los `package.json`, compila y publica la release en GitHub con `hotel-bahia-v0.2.0.zip`, el código fuente, `SHA256SUMS.txt` y las notas de esa versión del CHANGELOG. Para verificar una descarga: `shasum -a 256 -c SHA256SUMS.txt`.
 
 ## Uso de inteligencia artificial
 
