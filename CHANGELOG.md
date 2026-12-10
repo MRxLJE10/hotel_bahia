@@ -22,6 +22,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - RF-05: alerta de existencias bajas (`GET /supplies/alerts`): toda habitación con un ítem en su mínimo o por debajo.
 - RF-05: consumos del minibar (`/reservations/:id/consumptions`). Solo para reservas En curso y productos del minibar; se descuentan de la habitación en una sola operación que nunca deja existencias negativas, y se cargan a la cuenta con el precio del momento.
 - Pantalla de dotación (`/dotacion`) para el personal: alertas, existencias y reposición por habitación, consumos del minibar por código de reserva y, para el Administrador, gestión de ítems.
+- RF-06: check-in (`PATCH /reservations/:id/check-in`): pasa una reserva Confirmada a En curso desde el día de llegada y deja la habitación Ocupada. No aloja en habitaciones en mantenimiento.
+- RF-06: check-out (`PATCH /reservations/:id/check-out`): pasa la reserva a Finalizada y deja la habitación En limpieza. Guarda la hora real de llegada y de salida.
+- RF-06: cambio de habitación (`PATCH /reservations/:id/change-room`) para reservas confirmadas o en curso, con las habitaciones disponibles en `GET /reservations/:id/room-options` (libres en esas fechas, con capacidad y sin mantenimiento) y el historial en `GET /reservations/:id/room-changes`. El total de la reserva no cambia. Migración `AddReception`, solo aditiva.
+- Pantalla de recepción (`/recepcion`) para el personal: llegadas para check-in, huéspedes alojados para check-out, cambio de habitación con motivo y próximas llegadas.
 - Frontend con navegación y rutas: ingreso y registro (`/ingresar`), reservar con habitaciones libres por fechas (`/reservar`), reservas del huésped y del personal con confirmación y cancelación (`/reservas`) y calendario mensual de ocupación (`/calendario`). El token JWT se envía en cada petición y las páginas del personal están protegidas por rol.
 - RF-04: pantalla de inventario (`/inventario`) para el personal. El Administrador crea, edita y elimina tipos de habitación y habitaciones, y cambia su estado; Recepción solo consulta.
 
