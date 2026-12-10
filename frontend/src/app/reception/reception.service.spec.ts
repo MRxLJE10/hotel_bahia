@@ -45,6 +45,15 @@ describe('ReceptionService', () => {
     service.roomChanges('res1').subscribe();
     http.expectOne(`${url}/res1/room-changes`).flush([]);
   });
+
+  it('descarga la cuenta en PDF como archivo', () => {
+    let size = 0;
+    service.accountPdf('res1').subscribe((blob) => (size = blob.size));
+    const req = http.expectOne(`${url}/res1/account/pdf`);
+    expect(req.request.responseType).toBe('blob');
+    req.flush(new Blob(['%PDF-1.3'], { type: 'application/pdf' }));
+    expect(size).toBe(8);
+  });
 });
 
 describe('reglas de recepción', () => {
