@@ -1,0 +1,59 @@
+# Levanta todo el sistema en local: PostgreSQL + API + frontend.
+# Uso:
+#   cp .env.example .env      # y completa DB_PASSWORD y JWT_SECRET
+#   docker compose up --build
+# Frontend: http://localhost:4200 · API: http://localhost:3000/health
+
+name: hotel-bahia
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${DB_USER:-hotel}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD en el archivo .env}
+      POSTGRES_DB: ${DB_NAME:-hotel_bahia}
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ./backend
+      args:
+        GIT_COMMIT: ${GIT_COMMIT:-local}
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-hotel}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME:-hotel_bahia}
+      JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET en el archivo .env}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      RECEPTION_EMAIL: ${RECEPTION_EMAIL:-}
+      RECEPTION_PASSWORD: ${RECEPTION_PASSWORD:-}
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ./frontend
+    # El backend acepta CORS desde http://localhost:4200, por eso se publica en ese puerto
+    ports:
+      - "4200:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  pgdata:

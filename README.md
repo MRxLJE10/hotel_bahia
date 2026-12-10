@@ -70,6 +70,33 @@ npm start
 - Backend: http://localhost:3000/version
 - Backend: http://localhost:3000/metrics
 
+## Puesta en marcha con Docker Compose
+
+Levanta PostgreSQL, la API y el frontend con un solo comando. Solo necesitas Docker Desktop encendido.
+
+```bash
+cp .env.example .env
+```
+
+Abre `.env` (en la raíz del repositorio) y completa `DB_PASSWORD` y `JWT_SECRET` (mínimo 32 caracteres). Las cuentas del personal son opcionales. Luego:
+
+```bash
+GIT_COMMIT=$(git rev-parse --short HEAD) docker compose up --build
+```
+
+- Frontend: http://localhost:4200
+- Backend: http://localhost:3000/health y http://localhost:3000/version
+
+La API aplica las migraciones al arrancar. Para crear las cuentas del personal:
+
+```bash
+docker compose exec api node dist/database/seed-staff.js
+```
+
+Para apagar todo: `docker compose down` (agrega `-v` para borrar también los datos de PostgreSQL).
+
+Compose publica PostgreSQL en el puerto 5433, el mismo del contenedor `hotel-pg` de la sección anterior: no los tengas encendidos a la vez.
+
 ## Pantallas del frontend
 
 | Ruta | Qué hace | Quién entra |
