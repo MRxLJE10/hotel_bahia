@@ -6,6 +6,7 @@ import { Reservation } from '../reservations/entities/reservation.entity';
 import { Season } from '../seasons/season.entity';
 import { Room } from '../inventory/entities/room.entity';
 import { RoomType } from '../inventory/entities/room-type.entity';
+import { RoomChange } from '../reception/entities/room-change.entity';
 import { Consumption } from '../supplies/entities/consumption.entity';
 import { RoomSupply } from '../supplies/entities/room-supply.entity';
 import { SupplyItem } from '../supplies/entities/supply-item.entity';
@@ -28,6 +29,7 @@ import { SupplyItem } from '../supplies/entities/supply-item.entity';
         SupplyItem,
         RoomSupply,
         Consumption,
+        RoomChange,
       ],
       synchronize: false,
     }),

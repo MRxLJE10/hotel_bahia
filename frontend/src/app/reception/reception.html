@@ -1,0 +1,226 @@
+<section class="page wide">
+  <h1>Recepción</h1>
+  <p class="lead">
+    Check-in de las llegadas, check-out de los huéspedes alojados y cambio de habitación. Hoy es
+    {{ today | date: "EEEE d 'de' MMMM" : 'UTC' }}.
+  </p>
+
+  @if (notice(); as message) {
+    <p class="notice" role="status">{{ message }}</p>
+  }
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  <ng-template #movePanel let-res>
+    <tr class="move-row">
+      <td colspan="6">
+        <form
+          class="editor"
+          [formGroup]="moveForm"
+          (ngSubmit)="confirmMove()"
+          [attr.aria-label]="'Cambiar de habitación la reserva ' + res.code"
+        >
+          <h3>Cambiar de habitación · {{ res.code }}</h3>
+          @if (options() === null) {
+            <p>Buscando habitaciones disponibles…</p>
+          } @else if (options()!.length === 0) {
+            <p class="empty">
+              No hay habitaciones libres con capacidad para {{ res.guests }}
+              {{ res.guests === 1 ? 'huésped' : 'huéspedes' }} en esas fechas.
+            </p>
+            <div class="actions start">
+              <button type="button" (click)="cancelMove()">Cerrar</button>
+            </div>
+          } @else {
+            <div class="fields">
+              <label>
+                Nueva habitación
+                <select formControlName="roomId">
+                  <option value="">Elige una habitación</option>
+                  @for (option of options(); track option.id) {
+                    <option [value]="option.id">
+                      {{ option.number }} · {{ option.type }} · hasta {{ option.capacity }} ·
+                      {{ option.rate | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}
+                    </option>
+                  }
+                </select>
+                @if (moveForm.controls.roomId.touched && moveForm.controls.roomId.invalid) {
+                  <span class="field-error">Elige la habitación.</span>
+                }
+              </label>
+              <label>
+                Motivo (opcional)
+                <input formControlName="reason" maxlength="200" placeholder="Ej.: aire dañado" />
+              </label>
+            </div>
+            <p class="hint">El total de la reserva no cambia.</p>
+            <div class="actions start">
+              <button type="submit" class="primary" [disabled]="busyId() === res.id">
+                Confirmar cambio
+              </button>
+              <button type="button" (click)="cancelMove()">Cancelar</button>
+            </div>
+          }
+        </form>
+      </td>
+    </tr>
+  </ng-template>
+
+  @if (loading() && confirmed().length === 0 && staying().length === 0) {
+    <p>Cargando reservas…</p>
+  } @else {
+    <section class="block" aria-labelledby="arrivals-title">
+      <h2 id="arrivals-title">
+        Llegadas
+        <span class="count">{{ arrivals().length }}</span>
+      </h2>
+      @if (arrivals().length === 0) {
+        <p class="empty">No hay llegadas pendientes de check-in hoy.</p>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <caption class="visually-hidden">
+              Reservas confirmadas que pueden hacer check-in
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Reserva</th>
+                <th scope="col">Huésped</th>
+                <th scope="col">Habitación</th>
+                <th scope="col">Estadía</th>
+                <th scope="col" class="num">Huéspedes</th>
+                <th scope="col"><span class="visually-hidden">Acciones</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (res of arrivals(); track res.id) {
+                <tr>
+                  <td class="strong">{{ res.code }}</td>
+                  <td>{{ res.guest.fullName || res.guest.email }}</td>
+                  <td>{{ res.room?.number }} · {{ res.room?.type }}</td>
+                  <td>
+                    {{ res.checkIn | date: 'd MMM' : 'UTC' }} →
+                    {{ res.checkOut | date: 'd MMM' : 'UTC' }}
+                  </td>
+                  <td class="num">{{ res.guests }}</td>
+                  <td>
+                    <div class="actions">
+                      <button
+                        type="button"
+                        (click)="startMove(res)"
+                        [disabled]="busyId() !== null"
+                        [attr.aria-label]="'Cambiar habitación de ' + res.code"
+                      >
+                        Cambiar habitación
+                      </button>
+                      <button
+                        type="button"
+                        class="primary"
+                        (click)="checkIn(res)"
+                        [disabled]="busyId() !== null"
+                        [attr.aria-label]="'Hacer check-in de ' + res.code"
+                      >
+                        Check-in
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                @if (moving()?.id === res.id) {
+                  <ng-container *ngTemplateOutlet="movePanel; context: { $implicit: res }" />
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <section class="block" aria-labelledby="staying-title">
+      <h2 id="staying-title">
+        Huéspedes alojados
+        <span class="count">{{ staying().length }}</span>
+      </h2>
+      @if (staying().length === 0) {
+        <p class="empty">No hay huéspedes alojados.</p>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <caption class="visually-hidden">
+              Reservas en curso
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Reserva</th>
+                <th scope="col">Huésped</th>
+                <th scope="col">Habitación</th>
+                <th scope="col">Salida</th>
+                <th scope="col">Llegó</th>
+                <th scope="col"><span class="visually-hidden">Acciones</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (res of staying(); track res.id) {
+                <tr>
+                  <td class="strong">{{ res.code }}</td>
+                  <td>{{ res.guest.fullName || res.guest.email }}</td>
+                  <td>{{ res.room?.number }} · {{ res.room?.type }}</td>
+                  <td>
+                    {{ res.checkOut | date: 'd MMM' : 'UTC' }}
+                    @if (isDepartureDue(res, today)) {
+                      <span class="due">Sale hoy</span>
+                    }
+                  </td>
+                  <td>
+                    {{
+                      res.checkedInAt ? (res.checkedInAt | date: 'd MMM, h:mm a' : '-0500') : '—'
+                    }}
+                  </td>
+                  <td>
+                    <div class="actions">
+                      <button
+                        type="button"
+                        (click)="startMove(res)"
+                        [disabled]="busyId() !== null"
+                        [attr.aria-label]="'Cambiar habitación de ' + res.code"
+                      >
+                        Cambiar habitación
+                      </button>
+                      <button
+                        type="button"
+                        class="primary"
+                        (click)="checkOut(res)"
+                        [disabled]="busyId() !== null"
+                        [attr.aria-label]="'Hacer check-out de ' + res.code"
+                      >
+                        Check-out
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                @if (moving()?.id === res.id) {
+                  <ng-container *ngTemplateOutlet="movePanel; context: { $implicit: res }" />
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    @if (upcoming().length > 0) {
+      <section class="block" aria-labelledby="upcoming-title">
+        <h2 id="upcoming-title">Próximas llegadas</h2>
+        <ul class="upcoming">
+          @for (res of upcoming(); track res.id) {
+            <li>
+              <span class="strong">{{ res.checkIn | date: 'd MMM' : 'UTC' }}</span>
+              · {{ res.code }} · {{ res.guest.fullName || res.guest.email }} · habitación
+              {{ res.room?.number }}
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  }
+</section>

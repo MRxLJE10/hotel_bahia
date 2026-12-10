@@ -12,6 +12,7 @@ import { RoomsModule } from './inventory/rooms/rooms.module';
 import { CatalogModule } from './inventory/catalog/catalog.module';
 import { ReservationsModule } from './reservations/reservations.module';
 import { SuppliesModule } from './supplies/supplies.module';
+import { ReceptionModule } from './reception/reception.module';
 @Module({
   imports: [
     AuthModule,
@@ -25,6 +26,7 @@ import { SuppliesModule } from './supplies/supplies.module';
     ReservationsModule,
     AvailabilityModule,
     SuppliesModule,
+    ReceptionModule,
   ],
   controllers: [AppController],
   providers: [AppService],

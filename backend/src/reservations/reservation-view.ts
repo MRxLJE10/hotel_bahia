@@ -13,6 +13,8 @@ export interface ReservationView {
   total: number;
   cancellationFee: number;
   cancelledAt: Date | null;
+  checkedInAt: Date | null;
+  checkedOutAt: Date | null;
   createdAt: Date;
   room: { id: string; number: string; type: string } | null;
   guest: { id: string; fullName: string; email: string };
@@ -30,6 +32,8 @@ export function toReservationView(r: Reservation): ReservationView {
     total: r.total,
     cancellationFee: r.cancellationFee,
     cancelledAt: r.cancelledAt,
+    checkedInAt: r.checkedInAt ?? null,
+    checkedOutAt: r.checkedOutAt ?? null,
     createdAt: r.createdAt,
     room: r.room
       ? { id: r.room.id, number: r.room.number, type: r.room.roomType?.name }
