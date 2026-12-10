@@ -122,6 +122,23 @@ cd frontend
 npm run test:ci
 ```
 
+## Cómo se publica una versión
+
+El proyecto usa [SemVer](https://semver.org/lang/es/). Para publicar, por ejemplo, la versión 0.2.0:
+
+1. En una rama, sube la versión en `backend/package.json` y `frontend/package.json` (`npm version 0.2.0 --no-git-tag-version` dentro de cada carpeta).
+2. En `CHANGELOG.md`, pasa lo de «Sin publicar» a una sección `## [0.2.0] - AAAA-MM-DD`.
+3. Abre la PR, que otro integrante la revise y haz el merge a `main`.
+4. Desde `main` actualizado, crea y sube la etiqueta:
+
+   ```bash
+   git checkout main && git pull
+   git tag -a v0.2.0 -m "v0.2.0"
+   git push origin v0.2.0
+   ```
+
+El workflow `release.yml` valida que la etiqueta coincida con los `package.json`, compila y publica la release en GitHub con `hotel-bahia-v0.2.0.zip`, el código fuente, `SHA256SUMS.txt` y las notas de esa versión del CHANGELOG. Para verificar una descarga: `shasum -a 256 -c SHA256SUMS.txt`.
+
 ## Uso de inteligencia artificial
 
 Se usó Claude (Anthropic) como apoyo para configurar el proyecto base, redactar algunas pruebas y estructurar la documentación. 
