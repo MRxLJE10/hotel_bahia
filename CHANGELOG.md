@@ -5,6 +5,13 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+### Añadido
+- RF-05: dotación por habitación. Ítems de lencería, aseo y minibar (`/supplies`) con precio y mínimo por habitación; el personal los consulta y solo el Administrador los crea o edita. Migración `CreateSupplies` con 6 ítems semilla y existencias iniciales en todas las habitaciones.
+- RF-05: existencias por habitación (`GET /supplies/rooms/:roomId`) y reposición (`PUT /supplies/rooms/:roomId/:itemId`).
+- RF-05: alerta de existencias bajas (`GET /supplies/alerts`): toda habitación con un ítem en su mínimo o por debajo.
+- RF-05: consumos del minibar (`/reservations/:id/consumptions`). Solo para reservas En curso y productos del minibar; se descuentan de la habitación en una sola operación que nunca deja existencias negativas, y se cargan a la cuenta con el precio del momento.
+- Pantalla de dotación (`/dotacion`) para el personal: alertas, existencias y reposición por habitación, consumos del minibar por código de reserva y, para el Administrador, gestión de ítems.
+
 ## [0.2.0] - 2026-12-10
 
 ### Añadido

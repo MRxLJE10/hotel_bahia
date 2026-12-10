@@ -6,6 +6,7 @@ import { Catalog } from './catalog/catalog';
 import { Inventory } from './inventory/inventory';
 import { Login } from './login/login';
 import { MyReservations } from './my-reservations/my-reservations';
+import { Supplies } from './supplies/supplies';
 
 export const routes: Routes = [
   { path: '', component: Catalog, title: 'Hotel Bahía' },
@@ -28,6 +29,12 @@ export const routes: Routes = [
     component: Inventory,
     canActivate: [staffGuard],
     title: 'Inventario · Hotel Bahía',
+  },
+  {
+    path: 'dotacion',
+    component: Supplies,
+    canActivate: [staffGuard],
+    title: 'Dotación · Hotel Bahía',
   },
   { path: '**', redirectTo: '' },
 ];

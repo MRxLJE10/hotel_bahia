@@ -1,0 +1,350 @@
+<section class="page wide">
+  <h1>Dotación</h1>
+  <p class="lead">
+    Existencias de lencería, aseo y minibar en cada habitación. Los consumos del minibar se
+    descuentan de la habitación y se cargan a la cuenta de la reserva.
+  </p>
+
+  @if (notice(); as message) {
+    <p class="notice" role="status">{{ message }}</p>
+  }
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  <section class="block" aria-labelledby="alerts-title">
+    <h2 id="alerts-title">
+      Existencias bajas
+      @if (alerts().length > 0) {
+        <span class="count">{{ alerts().length }}</span>
+      }
+    </h2>
+    @if (alerts().length === 0) {
+      <p class="empty">Todas las habitaciones tienen existencias por encima del mínimo.</p>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <caption class="visually-hidden">
+            Ítems en el mínimo o por debajo, por habitación
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Habitación</th>
+              <th scope="col">Ítem</th>
+              <th scope="col">Categoría</th>
+              <th scope="col" class="num">Existencia</th>
+              <th scope="col" class="num">Mínimo</th>
+              <th scope="col"><span class="visually-hidden">Acciones</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (alert of alerts(); track alert.room.id + alert.item.id) {
+              <tr>
+                <td class="strong">{{ alert.room.number }}</td>
+                <td>{{ alert.item.name }}</td>
+                <td>{{ alert.item.category }}</td>
+                <td class="num">
+                  <span class="low">{{ alert.quantity }}</span>
+                </td>
+                <td class="num">{{ alert.minStock }}</td>
+                <td>
+                  <div class="actions">
+                    <button
+                      type="button"
+                      (click)="selectRoom(alert.room.id)"
+                      [attr.aria-label]="'Reponer la habitación ' + alert.room.number"
+                    >
+                      Reponer
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+
+  <section class="block" aria-labelledby="stock-title">
+    <div class="heading">
+      <h2 id="stock-title">Existencias por habitación</h2>
+      <label>
+        Habitación
+        <select [value]="roomId()" (change)="selectRoom($any($event.target).value)">
+          <option value="">Elige una habitación</option>
+          @for (room of rooms(); track room.id) {
+            <option [value]="room.id">{{ room.number }}</option>
+          }
+        </select>
+      </label>
+    </div>
+
+    @if (selectedRoom(); as room) {
+      @if (stock().length === 0) {
+        <p>Cargando existencias…</p>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <caption class="visually-hidden">
+              Existencias de la habitación
+              {{
+                room.number
+              }}
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Ítem</th>
+                <th scope="col">Categoría</th>
+                <th scope="col" class="num">Precio</th>
+                <th scope="col" class="num">Existencia</th>
+                <th scope="col">Reponer a</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of stock(); track row.item.id) {
+                <tr>
+                  <td class="strong">{{ row.item.name }}</td>
+                  <td>{{ row.item.category }}</td>
+                  <td class="num">
+                    @if (row.item.unitPrice > 0) {
+                      {{ row.item.unitPrice | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}
+                    } @else {
+                      —
+                    }
+                  </td>
+                  <td class="num">
+                    <span [class.low]="row.low">{{ row.quantity }}</span>
+                    @if (row.low) {
+                      <span class="visually-hidden"> (existencia baja)</span>
+                    }
+                  </td>
+                  <td>
+                    <div class="restock">
+                      <input
+                        #qty
+                        type="number"
+                        min="0"
+                        max="999"
+                        [value]="row.quantity"
+                        [attr.aria-label]="'Nueva existencia de ' + row.item.name"
+                      />
+                      <button
+                        type="button"
+                        (click)="saveStock(row, qty)"
+                        [disabled]="busy()"
+                        [attr.aria-label]="'Guardar existencia de ' + row.item.name"
+                      >
+                        Guardar
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    } @else {
+      <p class="empty">Elige una habitación para ver y reponer sus existencias.</p>
+    }
+  </section>
+
+  <section class="block" aria-labelledby="minibar-title">
+    <h2 id="minibar-title">Consumo del minibar</h2>
+    <form class="search" [formGroup]="searchForm" (ngSubmit)="search()">
+      <label>
+        Código de la reserva
+        <input
+          formControlName="code"
+          maxlength="12"
+          placeholder="BAH-XXXXXX"
+          autocomplete="off"
+          aria-describedby="code-hint"
+        />
+        <span id="code-hint" class="hint">El huésped debe estar alojado (reserva En curso).</span>
+        @if (searchForm.controls.code.touched && searchForm.controls.code.invalid) {
+          <span class="field-error">Escribe el código de la reserva.</span>
+        }
+      </label>
+      <button type="submit" [disabled]="busy()">Buscar</button>
+    </form>
+
+    @if (reservation(); as res) {
+      <div class="card" aria-live="polite">
+        <dl class="facts">
+          <div>
+            <dt>Reserva</dt>
+            <dd>{{ res.code }}</dd>
+          </div>
+          <div>
+            <dt>Huésped</dt>
+            <dd>{{ res.guest.fullName || res.guest.email }}</dd>
+          </div>
+          <div>
+            <dt>Habitación</dt>
+            <dd>{{ res.room?.number ?? '—' }}</dd>
+          </div>
+          <div>
+            <dt>Estado</dt>
+            <dd>{{ res.status }}</dd>
+          </div>
+        </dl>
+
+        @if (canConsume()) {
+          <form class="editor" [formGroup]="consumptionForm" (ngSubmit)="addConsumption()">
+            <h3>Cargar a la cuenta</h3>
+            <div class="fields">
+              <label>
+                Producto
+                <select formControlName="itemId">
+                  <option value="">Elige un producto</option>
+                  @for (item of minibar(); track item.id) {
+                    <option [value]="item.id">
+                      {{ item.name }} ·
+                      {{ item.unitPrice | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}
+                    </option>
+                  }
+                </select>
+                @if (
+                  consumptionForm.controls.itemId.touched && consumptionForm.controls.itemId.invalid
+                ) {
+                  <span class="field-error">Elige el producto.</span>
+                }
+              </label>
+              <label>
+                Cantidad
+                <input type="number" formControlName="quantity" min="1" max="50" />
+                @if (
+                  consumptionForm.controls.quantity.touched &&
+                  consumptionForm.controls.quantity.invalid
+                ) {
+                  <span class="field-error">Entre 1 y 50 unidades.</span>
+                }
+              </label>
+            </div>
+            <div class="actions start">
+              <button type="submit" class="primary" [disabled]="busy()">Cargar consumo</button>
+            </div>
+          </form>
+        } @else {
+          <p class="empty">
+            Solo se cargan consumos a reservas En curso. Esta reserva está {{ res.status }}.
+          </p>
+        }
+
+        @if (summary(); as data) {
+          <h3>Consumos cargados</h3>
+          @if (data.items.length === 0) {
+            <p class="empty">Esta reserva no tiene consumos.</p>
+          } @else {
+            <div class="table-wrap">
+              <table>
+                <caption class="visually-hidden">
+                  Consumos de la reserva
+                  {{
+                    res.code
+                  }}
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Producto</th>
+                    <th scope="col" class="num">Cantidad</th>
+                    <th scope="col" class="num">Precio</th>
+                    <th scope="col" class="num">Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (c of data.items; track c.id) {
+                    <tr>
+                      <td>{{ c.item.name }}</td>
+                      <td class="num">{{ c.quantity }}</td>
+                      <td class="num">
+                        {{ c.unitPrice | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}
+                      </td>
+                      <td class="num">
+                        {{ c.total | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <th scope="row" colspan="3">Total consumos</th>
+                    <td class="num strong">
+                      {{ data.total | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}
+                    </td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          }
+        }
+      </div>
+    }
+  </section>
+
+  @if (auth.isAdmin()) {
+    <section class="block" aria-labelledby="items-title">
+      <h2 id="items-title">Ítems de dotación</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Nombre</th>
+              <th scope="col">Categoría</th>
+              <th scope="col" class="num">Precio</th>
+              <th scope="col" class="num">Mínimo por habitación</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of items(); track item.id) {
+              <tr>
+                <td class="strong">{{ item.name }}</td>
+                <td>{{ item.category }}</td>
+                <td class="num">
+                  {{ item.unitPrice | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}
+                </td>
+                <td class="num">{{ item.minStock }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <form class="editor" [formGroup]="itemForm" (ngSubmit)="createItem()">
+        <h3>Nuevo ítem</h3>
+        <div class="fields">
+          <label>
+            Nombre
+            <input formControlName="name" maxlength="60" />
+            @if (itemForm.controls.name.touched && itemForm.controls.name.invalid) {
+              <span class="field-error">Escribe el nombre.</span>
+            }
+          </label>
+          <label>
+            Categoría
+            <select formControlName="category">
+              @for (category of categories; track category) {
+                <option [value]="category">{{ category }}</option>
+              }
+            </select>
+          </label>
+          <label>
+            Precio (COP)
+            <input type="number" formControlName="unitPrice" min="0" step="500" />
+            <span class="hint">Lo que se carga a la cuenta. 0 para lencería y aseo.</span>
+          </label>
+          <label>
+            Mínimo por habitación
+            <input type="number" formControlName="minStock" min="0" />
+            <span class="hint">Con esta cantidad o menos aparece una alerta.</span>
+          </label>
+        </div>
+        <div class="actions start">
+          <button type="submit" class="primary" [disabled]="busy()">Crear ítem</button>
+        </div>
+      </form>
+    </section>
+  }
+</section>
