@@ -5,6 +5,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+## [0.2.0] - 2026-12-10
+
 ### Añadido
 - RF-08: registro de huéspedes (`POST /auth/register`), inicio de sesión con JWT (`POST /auth/login`) y perfil (`GET /auth/me`).
 - Roles Huésped, Recepcionista y Administrador con el decorador `@Auth(...roles)`.
@@ -26,6 +28,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - Workflow `release.yml`: al subir una etiqueta `v*` valida que coincida con la versión de `backend/package.json` y `frontend/package.json`, compila ambos, publica en GitHub Releases `hotel-bahia-vX.Y.Z.zip` (artefactos compilados), `hotel-bahia-vX.Y.Z-src.zip` (código fuente) y `SHA256SUMS.txt`, y toma las notas de la sección de esa versión en este CHANGELOG.
 
 ### Cambiado
+- La versión del backend y del frontend pasa a 0.2.0 (antes 0.0.1 y 0.0.0), así que `/version` y el pie del frontend coinciden con la etiqueta publicada.
 - El inventario exige rol: crear, editar o eliminar tipos y habitaciones es solo para el Administrador; listar habitaciones, para el personal. El catálogo y la lectura de tipos siguen siendo públicos.
 - El backend necesita la variable `JWT_SECRET` (mínimo 32 caracteres).
 - El catálogo (`GET /catalog`) descuenta las habitaciones ya reservadas cuando se buscan fechas.
