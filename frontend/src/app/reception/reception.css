@@ -1,0 +1,112 @@
+.block {
+  margin-top: 2.5rem;
+}
+
+.count {
+  display: inline-block;
+  min-width: 1.6rem;
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  background: var(--foam);
+  color: var(--navy);
+  font-size: 0.85rem;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin-top: 1rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+thead th {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.strong {
+  font-weight: 700;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+.actions.start {
+  justify-content: flex-start;
+  margin-top: 1rem;
+}
+
+/* La salida de hoy se marca con texto, no solo con color (WCAG 1.4.1). */
+.due {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: #fdecd2;
+  color: #7a4a06;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.move-row td {
+  background: var(--foam);
+  padding: 0.75rem;
+}
+
+.editor {
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: var(--sand);
+}
+
+.editor h3 {
+  margin-top: 0;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1rem;
+}
+
+.hint {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+  margin: 0.75rem 0 0;
+}
+
+.upcoming {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 0;
+}
+
+.upcoming li {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+}

@@ -20,6 +20,9 @@ export interface Reservation {
   total: number;
   cancellationFee: number;
   cancelledAt: string | null;
+  // RF-06: hora real de llegada y de salida.
+  checkedInAt?: string | null;
+  checkedOutAt?: string | null;
   createdAt: string;
   room: { id: string; number: string; type: string } | null;
   guest: { id: string; fullName: string; email: string };
