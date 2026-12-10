@@ -11,6 +11,7 @@ import { MetricsModule } from './metrics/metrics.module';
 import { RoomsModule } from './inventory/rooms/rooms.module';
 import { CatalogModule } from './inventory/catalog/catalog.module';
 import { ReservationsModule } from './reservations/reservations.module';
+import { SuppliesModule } from './supplies/supplies.module';
 @Module({
   imports: [
     AuthModule,
@@ -23,6 +24,7 @@ import { ReservationsModule } from './reservations/reservations.module';
     MetricsModule,
     ReservationsModule,
     AvailabilityModule,
+    SuppliesModule,
   ],
   controllers: [AppController],
   providers: [AppService],
