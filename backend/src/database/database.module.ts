@@ -6,6 +6,9 @@ import { Reservation } from '../reservations/entities/reservation.entity';
 import { Season } from '../seasons/season.entity';
 import { Room } from '../inventory/entities/room.entity';
 import { RoomType } from '../inventory/entities/room-type.entity';
+import { Consumption } from '../supplies/entities/consumption.entity';
+import { RoomSupply } from '../supplies/entities/room-supply.entity';
+import { SupplyItem } from '../supplies/entities/supply-item.entity';
 
 @Module({
   imports: [
@@ -16,7 +19,16 @@ import { RoomType } from '../inventory/entities/room-type.entity';
       username: process.env.DB_USER,
       password: process.env.DB_PASSWORD,
       database: process.env.DB_NAME,
-      entities: [RoomType, Room, User, Season, Reservation],
+      entities: [
+        RoomType,
+        Room,
+        User,
+        Season,
+        Reservation,
+        SupplyItem,
+        RoomSupply,
+        Consumption,
+      ],
       synchronize: false,
     }),
   ],
