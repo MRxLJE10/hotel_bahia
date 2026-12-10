@@ -32,6 +32,8 @@ export class Reception implements OnInit {
   // Reserva que se está cambiando de habitación y sus opciones.
   protected readonly moving = signal<Reservation | null>(null);
   protected readonly options = signal<RoomOption[] | null>(null);
+  // Última salida: queda a mano para descargar su cuenta.
+  protected readonly lastCheckOut = signal<Reservation | null>(null);
 
   protected readonly arrivals = computed(() =>
     this.confirmed().filter((r) => isArrivalDue(r, this.today)),
@@ -70,7 +72,25 @@ export class Reception implements OnInit {
       reservation,
       this.service.checkOut(reservation.id),
       (r) => `Check-out de ${r.code}. La habitación ${r.room?.number} quedó en limpieza.`,
+      (r) => this.lastCheckOut.set(r),
     );
+  }
+
+  // Descarga la cuenta en PDF. Se pide con el token, por eso no es un enlace directo.
+  protected downloadAccount(reservation: Reservation): void {
+    this.busyId.set(reservation.id);
+    this.error.set(null);
+    this.service.accountPdf(reservation.id).subscribe({
+      next: (blob) => {
+        this.busyId.set(null);
+        saveFile(blob, `cuenta-${reservation.code}.pdf`);
+        this.notice.set(`Cuenta de ${reservation.code} descargada.`);
+      },
+      error: (err: unknown) => {
+        this.busyId.set(null);
+        this.error.set(messageFrom(err, 'No se pudo generar la cuenta.'));
+      },
+    });
   }
 
   protected startMove(reservation: Reservation): void {
@@ -112,7 +132,7 @@ export class Reception implements OnInit {
     reservation: Reservation,
     request: Observable<Reservation>,
     message: (updated: Reservation) => string,
-    done: () => void = () => undefined,
+    done: (updated: Reservation) => void = () => undefined,
   ): void {
     this.busyId.set(reservation.id);
     this.error.set(null);
@@ -121,7 +141,7 @@ export class Reception implements OnInit {
       next: (updated) => {
         this.busyId.set(null);
         this.notice.set(message(updated));
-        done();
+        done(updated);
         this.load();
       },
       error: (err: unknown) => {
@@ -145,6 +165,15 @@ export class Reception implements OnInit {
       },
     });
   }
+}
+
+function saveFile(blob: Blob, name: string): void {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  link.click();
+  URL.revokeObjectURL(url);
 }
 
 function guestName(reservation: Reservation): string {
