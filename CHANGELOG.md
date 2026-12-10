@@ -6,6 +6,19 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 ## [Sin publicar]
 
 ### Añadido
+- RF-05: dotación por habitación. Ítems de lencería, aseo y minibar (`/supplies`) con precio y mínimo por habitación; el personal los consulta y solo el Administrador los crea o edita. Migración `CreateSupplies` con 6 ítems semilla y existencias iniciales en todas las habitaciones.
+- RF-05: existencias por habitación (`GET /supplies/rooms/:roomId`) y reposición (`PUT /supplies/rooms/:roomId/:itemId`).
+- RF-05: alerta de existencias bajas (`GET /supplies/alerts`): toda habitación con un ítem en su mínimo o por debajo.
+- RF-05: consumos del minibar (`/reservations/:id/consumptions`). Solo para reservas En curso y productos del minibar; se descuentan de la habitación en una sola operación que nunca deja existencias negativas, y se cargan a la cuenta con el precio del momento.
+- Pantalla de dotación (`/dotacion`) para el personal: alertas, existencias y reposición por habitación, consumos del minibar por código de reserva y, para el Administrador, gestión de ítems.
+- RF-06: check-in (`PATCH /reservations/:id/check-in`): pasa una reserva Confirmada a En curso desde el día de llegada y deja la habitación Ocupada. No aloja en habitaciones en mantenimiento.
+- RF-06: check-out (`PATCH /reservations/:id/check-out`): pasa la reserva a Finalizada y deja la habitación En limpieza. Guarda la hora real de llegada y de salida.
+- RF-06: cambio de habitación (`PATCH /reservations/:id/change-room`) para reservas confirmadas o en curso, con las habitaciones disponibles en `GET /reservations/:id/room-options` (libres en esas fechas, con capacidad y sin mantenimiento) y el historial en `GET /reservations/:id/room-changes`. El total de la reserva no cambia. Migración `AddReception`, solo aditiva.
+- Pantalla de recepción (`/recepcion`) para el personal: llegadas para check-in, huéspedes alojados para check-out, cambio de habitación con motivo y próximas llegadas.
+
+## [0.2.0] - 2026-12-10
+
+### Añadido
 - RF-08: registro de huéspedes (`POST /auth/register`), inicio de sesión con JWT (`POST /auth/login`) y perfil (`GET /auth/me`).
 - Roles Huésped, Recepcionista y Administrador con el decorador `@Auth(...roles)`.
 - Migración `CreateUsers` y script `npm run seed:staff` que crea las cuentas del personal desde variables de entorno.
@@ -17,19 +30,16 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - RF-02: calendario mensual de ocupación para recepción (`GET /availability/calendar?month=YYYY-MM`), noche a noche por habitación, con el código, el estado y el huésped de cada reserva. Solo para el personal.
 - RF-09: dos reservas simultáneas de la misma habitación y fechas no pueden crearse las dos. La reserva se crea en una transacción que bloquea la habitación (`SELECT ... FOR UPDATE`) y la base lo impide además con la restricción `ex_reservations_room_overlap` (migración `PreventOverlappingReservations`, extensión `btree_gist`). La que pierde recibe 409.
 - Prueba automática de concurrencia (`test/concurrency.e2e-spec.ts`) que lanza reservas simultáneas contra PostgreSQL.
-- RF-05: dotación por habitación. Ítems de lencería, aseo y minibar (`/supplies`) con precio y mínimo por habitación; el personal los consulta y solo el Administrador los crea o edita. Migración `CreateSupplies` con 6 ítems semilla y existencias iniciales en todas las habitaciones.
-- RF-05: existencias por habitación (`GET /supplies/rooms/:roomId`) y reposición (`PUT /supplies/rooms/:roomId/:itemId`).
-- RF-05: alerta de existencias bajas (`GET /supplies/alerts`): toda habitación con un ítem en su mínimo o por debajo.
-- RF-05: consumos del minibar (`/reservations/:id/consumptions`). Solo para reservas En curso y productos del minibar; se descuentan de la habitación en una sola operación que nunca deja existencias negativas, y se cargan a la cuenta con el precio del momento.
-- Pantalla de dotación (`/dotacion`) para el personal: alertas, existencias y reposición por habitación, consumos del minibar por código de reserva y, para el Administrador, gestión de ítems.
-- RF-06: check-in (`PATCH /reservations/:id/check-in`): pasa una reserva Confirmada a En curso desde el día de llegada y deja la habitación Ocupada. No aloja en habitaciones en mantenimiento.
-- RF-06: check-out (`PATCH /reservations/:id/check-out`): pasa la reserva a Finalizada y deja la habitación En limpieza. Guarda la hora real de llegada y de salida.
-- RF-06: cambio de habitación (`PATCH /reservations/:id/change-room`) para reservas confirmadas o en curso, con las habitaciones disponibles en `GET /reservations/:id/room-options` (libres en esas fechas, con capacidad y sin mantenimiento) y el historial en `GET /reservations/:id/room-changes`. El total de la reserva no cambia. Migración `AddReception`, solo aditiva.
-- Pantalla de recepción (`/recepcion`) para el personal: llegadas para check-in, huéspedes alojados para check-out, cambio de habitación con motivo y próximas llegadas.
 - Frontend con navegación y rutas: ingreso y registro (`/ingresar`), reservar con habitaciones libres por fechas (`/reservar`), reservas del huésped y del personal con confirmación y cancelación (`/reservas`) y calendario mensual de ocupación (`/calendario`). El token JWT se envía en cada petición y las páginas del personal están protegidas por rol.
 - RF-04: pantalla de inventario (`/inventario`) para el personal. El Administrador crea, edita y elimina tipos de habitación y habitaciones, y cambia su estado; Recepción solo consulta.
+- Dockerfile por etapas del backend: compila en una etapa y deja en la imagen final solo `dist/` y las dependencias de producción. Corre con el usuario `node` (sin privilegios), tiene `HEALTHCHECK` contra `/health` y aplica las migraciones pendientes al arrancar (`RUN_MIGRATIONS=false` lo desactiva). El commit de `/version` llega con `--build-arg GIT_COMMIT`.
+- Dockerfile del frontend: compila Angular y lo sirve con nginx sin privilegios en el puerto 8080, con `HEALTHCHECK` y soporte para recargar cualquier ruta.
+- `compose.yaml` que levanta PostgreSQL 16, la API y el frontend en local con `docker compose up --build`, a partir de un `.env` en la raíz (plantilla `.env.example`).
+- `.nvmrc` con la versión mínima de Node del equipo (24.15).
+- Workflow `release.yml`: al subir una etiqueta `v*` valida que coincida con la versión de `backend/package.json` y `frontend/package.json`, compila ambos, publica en GitHub Releases `hotel-bahia-vX.Y.Z.zip` (artefactos compilados), `hotel-bahia-vX.Y.Z-src.zip` (código fuente) y `SHA256SUMS.txt`, y toma las notas de la sección de esa versión en este CHANGELOG.
 
 ### Cambiado
+- La versión del backend y del frontend pasa a 0.2.0 (antes 0.0.1 y 0.0.0), así que `/version` y el pie del frontend coinciden con la etiqueta publicada.
 - El inventario exige rol: crear, editar o eliminar tipos y habitaciones es solo para el Administrador; listar habitaciones, para el personal. El catálogo y la lectura de tipos siguen siendo públicos.
 - El backend necesita la variable `JWT_SECRET` (mínimo 32 caracteres).
 - El catálogo (`GET /catalog`) descuenta las habitaciones ya reservadas cuando se buscan fechas.
