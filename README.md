@@ -109,6 +109,7 @@ Compose publica PostgreSQL en el puerto 5433, el mismo del contenedor `hotel-pg`
 | `/inventario` | Tipos de habitación y habitaciones con su estado (RF-04); solo el Administrador hace cambios | Recepcionista y Administrador |
 | `/dotacion` | Existencias por habitación, alertas de existencias bajas, reposición y consumos del minibar que se cargan a la cuenta (RF-05); solo el Administrador crea ítems | Recepcionista y Administrador |
 | `/panel` | Panel administrativo: ocupación diaria, ingresos por mes y reservas por estado (RF-07) | Solo Administrador |
+| `/temporadas` | Temporadas altas: alta, edición y eliminación con su recargo (funcionalidad extra) | Solo Administrador |
 | `/recepcion` | Check-in de las llegadas, check-out de los huéspedes alojados, cambio de habitación y cuenta en PDF (hospedaje + consumos) (RF-06) | Recepcionista y Administrador |
 
 ## Pruebas
