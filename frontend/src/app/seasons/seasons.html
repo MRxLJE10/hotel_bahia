@@ -1,0 +1,77 @@
+<section class="page wide">
+  <h1>Temporadas altas</h1>
+  <p class="note">
+    Las noches dentro de una temporada llevan su recargo al calcular el total de una reserva nueva.
+    Las fechas incluyen el inicio y el fin, y no pueden solaparse.
+  </p>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  <form class="season-form" (ngSubmit)="save()" #f="ngForm">
+    <h2>{{ editingId() ? 'Editar temporada' : 'Nueva temporada' }}</h2>
+    <label>
+      Nombre
+      <input name="name" [(ngModel)]="form.name" required maxlength="60" />
+    </label>
+    <label>
+      Inicio
+      <input name="startDate" type="date" [(ngModel)]="form.startDate" required />
+    </label>
+    <label>
+      Fin
+      <input name="endDate" type="date" [(ngModel)]="form.endDate" required />
+    </label>
+    <label>
+      Recargo (%)
+      <input
+        name="surchargePercent"
+        type="number"
+        min="0"
+        max="100"
+        step="0.01"
+        [(ngModel)]="form.surchargePercent"
+        required
+      />
+    </label>
+    <div class="actions">
+      <button type="submit" [disabled]="f.invalid">
+        {{ editingId() ? 'Guardar cambios' : 'Crear temporada' }}
+      </button>
+      @if (editingId()) {
+        <button type="button" class="link" (click)="cancelEdit()">Cancelar</button>
+      }
+    </div>
+  </form>
+
+  <table class="table">
+    <thead>
+      <tr>
+        <th scope="col">Nombre</th>
+        <th scope="col">Inicio</th>
+        <th scope="col">Fin</th>
+        <th scope="col" class="num">Recargo</th>
+        <th scope="col"><span class="visually-hidden">Acciones</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (season of seasons(); track season.id) {
+        <tr>
+          <td>{{ season.name }}</td>
+          <td>{{ season.startDate }}</td>
+          <td>{{ season.endDate }}</td>
+          <td class="num">{{ season.surchargePercent }} %</td>
+          <td class="actions">
+            <button type="button" (click)="edit(season)">Editar</button>
+            <button type="button" class="link" (click)="remove(season)">Eliminar</button>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="5">No hay temporadas registradas.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</section>

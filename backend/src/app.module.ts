@@ -15,6 +15,7 @@ import { SuppliesModule } from './supplies/supplies.module';
 import { ReceptionModule } from './reception/reception.module';
 import { AccountModule } from './account/account.module';
 import { DashboardModule } from './dashboard/dashboard.module';
+import { SeasonsModule } from './seasons/seasons.module';
 @Module({
   imports: [
     AuthModule,
@@ -31,6 +32,7 @@ import { DashboardModule } from './dashboard/dashboard.module';
     ReceptionModule,
     AccountModule,
     DashboardModule,
+    SeasonsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -8,6 +8,7 @@ import { Login } from './login/login';
 import { MyReservations } from './my-reservations/my-reservations';
 import { Panel } from './panel/panel';
 import { Reception } from './reception/reception';
+import { Seasons } from './seasons/seasons';
 import { Supplies } from './supplies/supplies';
 
 export const routes: Routes = [
@@ -49,6 +50,12 @@ export const routes: Routes = [
     component: Panel,
     canActivate: [adminGuard],
     title: 'Panel · Hotel Bahía',
+  },
+  {
+    path: 'temporadas',
+    component: Seasons,
+    canActivate: [adminGuard],
+    title: 'Temporadas · Hotel Bahía',
   },
   { path: '**', redirectTo: '' },
 ];

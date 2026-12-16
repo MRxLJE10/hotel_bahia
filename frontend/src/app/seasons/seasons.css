@@ -1,0 +1,44 @@
+.note {
+  font-size: 0.9rem;
+  opacity: 0.8;
+}
+
+.season-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+}
+
+.season-form h2 {
+  grid-column: 1 / -1;
+}
+
+.season-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: end;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+  border-bottom: 1px solid rgba(127, 127, 127, 0.25);
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
