@@ -61,7 +61,15 @@ describe('Catalog', () => {
     expect(root().textContent).toContain('Sencilla');
     expect(root().textContent).toContain('5 disponibles');
     expect(root().textContent).toContain('1 disponible');
-    expect(root().querySelectorAll('img').length).toBe(1);
+    // Sencilla no tiene imagen propia: usa la ilustración de la marca.
+    const sources = [...root().querySelectorAll('img')].map((img) => img.getAttribute('src'));
+    expect(sources).toEqual(['/habitaciones/sencilla-v1.jpg', 'https://example.com/doble.jpg']);
+  });
+
+  it('muestra el dibujo de respaldo para un tipo nuevo sin imagen', async () => {
+    await loadInitial([{ ...items[0], id: 'familiar', name: 'Familiar' }]);
+    expect(root().querySelectorAll('img').length).toBe(0);
+    expect(root().querySelector('.placeholder .initial')?.textContent).toBe('F');
   });
 
   it('llena las opciones del filtro de tipo', async () => {
@@ -94,9 +102,7 @@ describe('Catalog', () => {
   });
 
   it('pide revisar los filtros si el 400 no trae mensaje', async () => {
-    http
-      .expectOne(`${API_URL}/catalog`)
-      .flush(null, { status: 400, statusText: 'Bad Request' });
+    http.expectOne(`${API_URL}/catalog`).flush(null, { status: 400, statusText: 'Bad Request' });
     await render();
     expect(root().textContent).toContain('Revisa los filtros.');
   });

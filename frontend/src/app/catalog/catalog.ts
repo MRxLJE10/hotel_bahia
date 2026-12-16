@@ -4,15 +4,18 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CatalogFilters, CatalogItem } from './catalog.models';
 import { CatalogService } from './catalog.service';
+import { CatalogHero } from './hero/hero';
+import { roomImage } from './room-image';
 
 @Component({
   selector: 'app-catalog',
-  imports: [CurrencyPipe, RouterLink],
+  imports: [CurrencyPipe, RouterLink, CatalogHero],
   templateUrl: './catalog.html',
   styleUrl: './catalog.css',
 })
 export class Catalog implements OnInit {
   private readonly service = inject(CatalogService);
+  protected readonly roomImage = roomImage;
   protected readonly items = signal<CatalogItem[]>([]);
   protected readonly typeOptions = signal<string[]>([]);
   protected readonly loading = signal(true);
