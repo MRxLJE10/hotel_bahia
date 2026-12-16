@@ -1,0 +1,137 @@
+name: Deploy
+
+# Cada cambio que llega a main publica las imágenes en GHCR y despliega en Render.
+# Los PR a main ya pasaron por CI (ci.yml) antes de llegar aquí.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write # publicar imágenes en GHCR con el GITHUB_TOKEN
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    name: Publicar imágenes en GHCR
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      sha: ${{ steps.meta.outputs.sha }}
+      owner: ${{ steps.meta.outputs.owner }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Calcular versión y etiquetas
+        id: meta
+        run: |
+          VERSION=$(node -p "require('./backend/package.json').version")
+          SHA="${GITHUB_SHA::7}"
+          OWNER=$(echo "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "owner=$OWNER" >> "$GITHUB_OUTPUT"
+          echo "Versión $VERSION, commit $SHA"
+
+      - name: Verificar que la URL pública del backend esté configurada
+        env:
+          API_URL: ${{ vars.API_URL }}
+        run: |
+          if [ -z "$API_URL" ]; then
+            echo "::error::Falta la variable del repositorio API_URL (URL pública del backend)"
+            exit 1
+          fi
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Iniciar sesión en GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publicar imagen del backend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          push: true
+          build-args: |
+            GIT_COMMIT=${{ steps.meta.outputs.sha }}
+          tags: |
+            ghcr.io/${{ steps.meta.outputs.owner }}/hotel-bahia-backend:${{ steps.meta.outputs.version }}
+            ghcr.io/${{ steps.meta.outputs.owner }}/hotel-bahia-backend:sha-${{ steps.meta.outputs.sha }}
+
+      - name: Publicar imagen del frontend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          push: true
+          build-args: |
+            API_URL=${{ vars.API_URL }}
+          tags: |
+            ghcr.io/${{ steps.meta.outputs.owner }}/hotel-bahia-frontend:${{ steps.meta.outputs.version }}
+            ghcr.io/${{ steps.meta.outputs.owner }}/hotel-bahia-frontend:sha-${{ steps.meta.outputs.sha }}
+
+  desplegar:
+    name: Desplegar en Render y verificar
+    needs: publicar
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.publicar.outputs.version }}
+      SHA: ${{ needs.publicar.outputs.sha }}
+      OWNER: ${{ needs.publicar.outputs.owner }}
+      API_URL: ${{ vars.API_URL }}
+      FRONTEND_URL: ${{ vars.FRONTEND_URL }}
+    steps:
+      - name: Pedir a Render que despliegue el backend
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_BACKEND }}
+        run: |
+          IMG="ghcr.io/${OWNER}/hotel-bahia-backend:${VERSION}"
+          ENC=$(jq -rn --arg v "$IMG" '$v|@uri')
+          curl -fsS -X POST "${HOOK}&imgURL=${ENC}" -o /dev/null
+          echo "Despliegue del backend pedido: $IMG"
+
+      - name: Pedir a Render que despliegue el frontend
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_FRONTEND }}
+        run: |
+          IMG="ghcr.io/${OWNER}/hotel-bahia-frontend:${VERSION}"
+          ENC=$(jq -rn --arg v "$IMG" '$v|@uri')
+          curl -fsS -X POST "${HOOK}&imgURL=${ENC}" -o /dev/null
+          echo "Despliegue del frontend pedido: $IMG"
+
+      - name: Smoke test del backend (/health y /version)
+        run: |
+          # Render tarda en reemplazar el servicio: se reintenta hasta 10 minutos.
+          for i in $(seq 1 40); do
+            if curl -fsS "$API_URL/health" | jq -e '.status == "ok"' >/dev/null 2>&1 \
+              && curl -fsS "$API_URL/version" | jq -e --arg v "$VERSION" --arg c "$SHA" \
+                   '.version == $v and .commit == $c' >/dev/null 2>&1; then
+              echo "Backend listo: versión $VERSION, commit $SHA"
+              exit 0
+            fi
+            echo "Esperando el backend... intento $i"
+            sleep 15
+          done
+          echo "::error::El backend no respondió con la versión $VERSION y el commit $SHA"
+          exit 1
+
+      - name: Smoke test del frontend
+        run: |
+          for i in $(seq 1 40); do
+            CODE=$(curl -s -o /dev/null -w '%{http_code}' "$FRONTEND_URL" || true)
+            if [ "$CODE" = "200" ]; then
+              echo "Frontend listo en $FRONTEND_URL"
+              exit 0
+            fi
+            echo "Esperando el frontend (HTTP $CODE)... intento $i"
+            sleep 15
+          done
+          echo "::error::El frontend no respondió con HTTP 200"
+          exit 1
