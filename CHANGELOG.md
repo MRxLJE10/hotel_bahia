@@ -5,6 +5,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+## [1.0.0] - 2026-12-15
+
+Versión final de la entrega. Reúne todas las partes del equipo ya mezcladas en `main`, y no agrega cambios funcionales respecto a 0.3.0: el cambio es el cierre del proyecto, con la documentación completa y el despliegue verificado.
+
 ## [0.3.0] - 2026-12-15
 
 ### Añadido
