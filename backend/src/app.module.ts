@@ -14,6 +14,7 @@ import { ReservationsModule } from './reservations/reservations.module';
 import { SuppliesModule } from './supplies/supplies.module';
 import { ReceptionModule } from './reception/reception.module';
 import { AccountModule } from './account/account.module';
+import { DashboardModule } from './dashboard/dashboard.module';
 @Module({
   imports: [
     AuthModule,
@@ -29,6 +30,7 @@ import { AccountModule } from './account/account.module';
     SuppliesModule,
     ReceptionModule,
     AccountModule,
+    DashboardModule,
   ],
   controllers: [AppController],
   providers: [AppService],
