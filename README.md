@@ -2,6 +2,13 @@
 
 Sistema de gestión hotelera para la asignatura Desarrollo de Software II (Universidad del Valle, Sede Tuluá).
 
+## Aplicación en producción
+
+- Frontend: https://hotel-bahia-frontend-0-2-0.onrender.com
+- API: https://hotel-bahia-backend-0-2-0.onrender.com (`/health` y `/version`)
+
+El plan gratuito de Render pone el servicio en pausa cuando no hay tráfico, así que la primera carga puede tardar más de lo normal.
+
 ## Requisitos
 
 - Node.js 24.15 o superior
@@ -126,13 +133,40 @@ cd frontend
 npm run test:ci
 ```
 
+## Guía por rol
+
+- **Huésped:** ve el catálogo y filtra por tipo, precio, huéspedes y fechas en `/`. Para reservar se registra o ingresa en `/ingresar`, reserva en `/reservar` y revisa o cancela sus reservas en `/reservas`.
+- **Recepcionista:** además de lo anterior, ve todas las reservas en `/reservas` y las confirma. Usa `/calendario` para la ocupación, `/inventario` y `/dotacion` para consultar y reponer, y `/recepcion` para check-in, check-out, cambio de habitación y la cuenta en PDF.
+- **Administrador:** tiene todo lo del recepcionista. Además, cambia el inventario de tipos y habitaciones, crea ítems de dotación, revisa el panel en `/panel` y administra las temporadas altas en `/temporadas`.
+
+## Despliegue en producción
+
+Cada cambio que se mezcla a `main` pasa por `.github/workflows/deploy.yml`:
+
+1. Publica las imágenes del backend y del frontend en GitHub Container Registry, con la versión y el SHA del commit como etiquetas. Nunca usa `latest`.
+2. Pide a Render que despliegue esas imágenes mediante un deploy hook.
+3. Verifica con un smoke test que `/health` responda `ok` y que `/version` muestre la versión y el commit esperados.
+
+Para revertir a una versión anterior, ve a **Actions → Rollback → Run workflow** y escribe la versión (por ejemplo `0.2.0`). El workflow comprueba que las imágenes existan antes de desplegar. Las migraciones son aditivas (expand/contract), así que la versión anterior sigue funcionando con la base de datos actual.
+
+Secretos y variables del repositorio (sus valores no se publican):
+
+- Secretos: `RENDER_DEPLOY_HOOK_BACKEND` y `RENDER_DEPLOY_HOOK_FRONTEND`.
+- Variables: `API_URL` (URL pública de la API) y `FRONTEND_URL` (URL pública del frontend).
+
+En Render, `DATABASE_URL`, `DB_SSL`, `JWT_SECRET` y `CORS_ORIGIN` se configuran en cada servicio, no en el repositorio.
+
+## Monitoreo
+
+El workflow `.github/workflows/monitor.yml` revisa cada 15 minutos, desde GitHub Actions y fuera de Render, `/health` y `/version` de la API y la respuesta del frontend. Si algo falla, el workflow termina en error. El historial está en **Actions → Monitor de disponibilidad**.
+
 ## Cómo se publica una versión
 
 El proyecto usa [SemVer](https://semver.org/lang/es/). Para publicar, por ejemplo, la versión 0.2.0:
 
 1. En una rama, sube la versión en `backend/package.json` y `frontend/package.json` (`npm version 0.2.0 --no-git-tag-version` dentro de cada carpeta).
 2. En `CHANGELOG.md`, pasa lo de «Sin publicar» a una sección `## [0.2.0] - AAAA-MM-DD`.
-3. Abre la PR, que otro integrante la revise y haz el merge a `main`.
+3. Abre la PR, que otro integrante la revise y haz el merge a `main`. Al mezclarse, se despliega automáticamente (ver «Despliegue en producción»).
 4. Desde `main` actualizado, crea y sube la etiqueta:
 
    ```bash
@@ -145,4 +179,12 @@ El workflow `release.yml` valida que la etiqueta coincida con los `package.json`
 
 ## Uso de inteligencia artificial
 
-Se usó Claude (Anthropic) como apoyo para configurar el proyecto base, redactar algunas pruebas y estructurar la documentación. 
+Se usó Claude (Anthropic) como apoyo para configurar el proyecto base, redactar algunas pruebas y estructurar la documentación.
+
+En la parte de despliegue y cierre, Claude ayudó a:
+
+- Escribir los workflows de CI/CD (`deploy.yml`, `rollback.yml` y `monitor.yml`) y el logger en JSON del backend.
+- Implementar el panel administrativo (RF-07), las temporadas altas, la configuración de la base de datos y CORS por variables de entorno, y la URL de la API configurable al compilar el frontend.
+- Escribir esta documentación.
+
+Cada cambio se ejecutó localmente con sus pruebas antes de abrir el PR, y el autor de cada parte puede explicar sus archivos.
