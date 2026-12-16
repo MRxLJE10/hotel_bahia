@@ -1,0 +1,99 @@
+name: Rollback
+
+# Restaura una versión anterior de backend y frontend. Se ejecuta a mano:
+# Actions → Rollback → Run workflow → escribe la versión (por ejemplo 0.2.0).
+# La versión debe existir en GHCR. Las migraciones son aditivas (expand/contract),
+# así que la versión anterior sigue funcionando con la base de datos actual.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Versión a restaurar, en formato MAYOR.MENOR.PARCHE (por ejemplo 0.2.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  packages: read # comprobar que la imagen existe en GHCR
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  restaurar:
+    name: Restaurar versión
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ inputs.version }}
+      OWNER: ${{ github.repository_owner }}
+      API_URL: ${{ vars.API_URL }}
+      FRONTEND_URL: ${{ vars.FRONTEND_URL }}
+    steps:
+      - name: Validar la versión
+        run: |
+          OWNER_LC=$(echo "$OWNER" | tr '[:upper:]' '[:lower:]')
+          echo "OWNER_LC=$OWNER_LC" >> "$GITHUB_ENV"
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::La versión $VERSION no sigue SemVer (MAYOR.MENOR.PARCHE)"
+            exit 1
+          fi
+
+      - name: Iniciar sesión en GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Comprobar que las imágenes existen
+        run: |
+          docker manifest inspect "ghcr.io/${OWNER_LC}/hotel-bahia-backend:${VERSION}" >/dev/null
+          docker manifest inspect "ghcr.io/${OWNER_LC}/hotel-bahia-frontend:${VERSION}" >/dev/null
+          echo "Imágenes de la versión $VERSION encontradas en GHCR"
+
+      - name: Pedir a Render que restaure el backend
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_BACKEND }}
+        run: |
+          IMG="ghcr.io/${OWNER_LC}/hotel-bahia-backend:${VERSION}"
+          ENC=$(jq -rn --arg v "$IMG" '$v|@uri')
+          curl -fsS -X POST "${HOOK}&imgURL=${ENC}" -o /dev/null
+          echo "Restauración del backend pedida: $IMG"
+
+      - name: Pedir a Render que restaure el frontend
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_FRONTEND }}
+        run: |
+          IMG="ghcr.io/${OWNER_LC}/hotel-bahia-frontend:${VERSION}"
+          ENC=$(jq -rn --arg v "$IMG" '$v|@uri')
+          curl -fsS -X POST "${HOOK}&imgURL=${ENC}" -o /dev/null
+          echo "Restauración del frontend pedida: $IMG"
+
+      - name: Verificar que el backend responde con la versión restaurada
+        run: |
+          for i in $(seq 1 40); do
+            if curl -fsS "$API_URL/health" | jq -e '.status == "ok"' >/dev/null 2>&1 \
+              && curl -fsS "$API_URL/version" | jq -e --arg v "$VERSION" '.version == $v' >/dev/null 2>&1; then
+              echo "Backend restaurado a la versión $VERSION"
+              exit 0
+            fi
+            echo "Esperando el backend... intento $i"
+            sleep 15
+          done
+          echo "::error::El backend no quedó en la versión $VERSION"
+          exit 1
+
+      - name: Verificar que el frontend responde
+        run: |
+          for i in $(seq 1 40); do
+            CODE=$(curl -s -o /dev/null -w '%{http_code}' "$FRONTEND_URL" || true)
+            if [ "$CODE" = "200" ]; then
+              echo "Frontend restaurado en $FRONTEND_URL"
+              exit 0
+            fi
+            echo "Esperando el frontend (HTTP $CODE)... intento $i"
+            sleep 15
+          done
+          echo "::error::El frontend no respondió con HTTP 200"
+          exit 1
