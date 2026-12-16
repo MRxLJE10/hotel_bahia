@@ -4,85 +4,237 @@
   min-height: 100vh;
 }
 
-.topbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem 2rem;
-  padding: 0.9rem clamp(1rem, 4vw, 2.5rem);
-  background: var(--navy);
+/* Enlace para saltar el menú con teclado (WCAG 2.4.1) */
+.skip {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 20;
+  padding: 0.6rem 1rem;
+  background: var(--ink);
   color: var(--surface);
 }
 
+.skip:focus {
+  top: 1rem;
+}
+
+/* ---------- Encabezado ---------- */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 2.5rem;
+  padding: 1rem clamp(1.25rem, 4vw, 2.5rem);
+  background: rgba(245, 241, 234, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+
 .brand {
-  font-weight: 800;
-  font-size: 1.2rem;
-  color: var(--surface);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  color: var(--ink);
   text-decoration: none;
+  line-height: 1;
+}
+
+.brand-hotel {
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-bottom: 0.28rem;
+}
+
+.brand-name {
+  font-family: var(--display);
+  font-size: 1.75rem;
   letter-spacing: -0.01em;
+  position: relative;
+  padding-bottom: 0.35rem;
+}
+
+/* Horizonte bajo la palabra: la firma de la marca */
+.brand-name::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--ink);
+}
+
+.brand-name::before {
+  content: '';
+  position: absolute;
+  right: 0.55rem;
+  bottom: 0;
+  width: 0.7rem;
+  height: 0.35rem;
+  border: 1.25px solid var(--accent);
+  border-bottom: none;
+  border-radius: 0.7rem 0.7rem 0 0;
+}
+
+.brand:hover .brand-name {
+  color: var(--accent);
 }
 
 nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1.25rem;
+  align-items: center;
+  gap: 0.6rem 2rem;
   flex: 1;
 }
 
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 1.35rem;
+}
+
+.group.staff {
+  padding-left: 2rem;
+  border-left: 1px solid var(--line);
+}
+
+.group-label {
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
 nav a {
-  color: #c9dde3;
+  position: relative;
+  color: var(--ink-soft);
+  font-size: 0.88rem;
   text-decoration: none;
-  padding: 0.25rem 0;
-  border-bottom: 2px solid transparent;
+  padding: 0.3rem 0;
+  transition: color 0.15s;
+}
+
+nav a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s ease;
 }
 
 nav a:hover {
-  color: var(--surface);
+  color: var(--ink);
+}
+
+nav a:hover::after,
+nav a.active::after {
+  transform: scaleX(1);
 }
 
 nav a.active {
-  color: var(--surface);
-  border-bottom-color: var(--amber);
+  color: var(--ink);
 }
 
 .account {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 1.1rem;
+  font-size: 0.88rem;
 }
 
 .who {
-  font-size: 0.9rem;
+  color: var(--ink);
 }
 
 .role {
-  margin-left: 0.4rem;
-  padding: 0.05rem 0.5rem;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.14);
-  font-size: 0.8rem;
-}
-
-.account .link {
-  color: var(--surface);
+  margin-left: 0.5rem;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
 }
 
 .account .button {
-  color: var(--navy);
-  background: var(--surface);
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--surface);
+}
+
+.account .button:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--surface);
 }
 
 main {
   flex: 1;
 }
 
-.footer {
-  padding: 1rem clamp(1rem, 4vw, 2.5rem);
-  border-top: 1px solid var(--line);
-  color: var(--ink-soft);
-  font-size: 0.85rem;
+main:focus {
+  outline: none;
 }
 
-.footer p {
+/* ---------- Pie ---------- */
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1.5rem;
+  padding: 2.5rem clamp(1.25rem, 4vw, 2.5rem) 2rem;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.footer-brand {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.footer-mark {
+  width: 64px;
+  height: 14px;
+  background: var(--horizon) no-repeat;
+  margin-bottom: 0.5rem;
+}
+
+.footer-name {
+  font-family: var(--display);
+  font-size: 1.35rem;
+}
+
+.footer-line {
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.footer-meta p {
   margin: 0;
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 720px) {
+  .group.staff {
+    padding-left: 0;
+    border-left: none;
+  }
 }
