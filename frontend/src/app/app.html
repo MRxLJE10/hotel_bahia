@@ -1,26 +1,38 @@
+<a class="skip" href="#contenido">Saltar al contenido</a>
+
 <header class="topbar">
-  <a routerLink="/" class="brand">Hotel Bahía</a>
+  <a routerLink="/" class="brand">
+    <span class="brand-hotel">Hotel</span>
+    <span class="brand-name">Bahía</span>
+  </a>
+
   <nav aria-label="Principal">
-    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
-      >Habitaciones</a
-    >
-    <a routerLink="/reservar" routerLinkActive="active">Reservar</a>
-    @if (auth.isLoggedIn()) {
-      <a routerLink="/reservas" routerLinkActive="active">
-        {{ auth.isStaff() ? 'Reservas' : 'Mis reservas' }}
-      </a>
-    }
-    @if (auth.isStaff()) {
-      <a routerLink="/recepcion" routerLinkActive="active">Recepción</a>
-      <a routerLink="/calendario" routerLinkActive="active">Ocupación</a>
-      <a routerLink="/inventario" routerLinkActive="active">Inventario</a>
-      <a routerLink="/dotacion" routerLinkActive="active">Dotación</a>
-      @if (auth.isAdmin()) {
-        <a routerLink="/panel" routerLinkActive="active">Panel</a>
-        <a routerLink="/temporadas" routerLinkActive="active">Temporadas</a>
+    <div class="group">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+        >Habitaciones</a
+      >
+      <a routerLink="/reservar" routerLinkActive="active">Reservar</a>
+      @if (auth.isLoggedIn()) {
+        <a routerLink="/reservas" routerLinkActive="active">
+          {{ auth.isStaff() ? 'Reservas' : 'Mis reservas' }}
+        </a>
       }
+    </div>
+    @if (auth.isStaff()) {
+      <div class="group staff">
+        <span class="group-label" aria-hidden="true">Operación</span>
+        <a routerLink="/recepcion" routerLinkActive="active">Recepción</a>
+        <a routerLink="/calendario" routerLinkActive="active">Ocupación</a>
+        <a routerLink="/inventario" routerLinkActive="active">Inventario</a>
+        <a routerLink="/dotacion" routerLinkActive="active">Dotación</a>
+        @if (auth.isAdmin()) {
+          <a routerLink="/panel" routerLinkActive="active">Panel</a>
+          <a routerLink="/temporadas" routerLinkActive="active">Temporadas</a>
+        }
+      </div>
     }
   </nav>
+
   <div class="account">
     @if (auth.user(); as user) {
       <span class="who">
@@ -36,16 +48,23 @@
   </div>
 </header>
 
-<main>
+<main id="contenido" tabindex="-1">
   <router-outlet />
 </main>
 
 <footer class="footer">
-  @if (error()) {
-    <p>No se pudo conectar con el backend.</p>
-  } @else if (info(); as data) {
-    <p>Versión: {{ data.version }} · Commit: {{ data.commit }}</p>
-  } @else {
-    <p>Cargando...</p>
-  }
+  <div class="footer-brand">
+    <span class="footer-mark" aria-hidden="true"></span>
+    <span class="footer-name">Hotel Bahía</span>
+    <span class="footer-line">Habitaciones frente al mar</span>
+  </div>
+  <div class="footer-meta">
+    @if (error()) {
+      <p>No se pudo conectar con el backend.</p>
+    } @else if (info(); as data) {
+      <p>Versión: {{ data.version }} · Commit: {{ data.commit }}</p>
+    } @else {
+      <p>Cargando...</p>
+    }
+  </div>
 </footer>

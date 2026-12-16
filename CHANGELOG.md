@@ -5,6 +5,18 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+### Cambiado
+- Rediseño del frontend con identidad propia "minimal de autor": fondo marfil, texto carbón y un solo acento bronce; títulos en Gloock y texto en Schibsted Grotesk; el horizonte con medio sol como símbolo de la marca en el logotipo, los títulos, el favicon y el pie de página. Las 10 pantallas heredan la identidad sin cambios de lógica.
+- Catálogo con portada (titular y horizonte dibujado) y tarjetas editoriales numeradas.
+
+### Añadido
+- Ilustraciones originales de Sencilla, Doble y Suite en `public/habitaciones/`. Se usan cuando el tipo no tiene imagen propia; la que cargue el Administrador en Inventario tiene prioridad. Reservar muestra la misma imagen junto a cada tipo.
+- Favicon, ícono para iOS y etiquetas Open Graph.
+
+### Corregido
+- Calendario de ocupación: el área con desplazamiento horizontal ahora se alcanza con el teclado (WCAG 2.1.1).
+- Precios y cifras: la nueva fuente separaba los puntos de miles con cifras tabulares ("$ 220 . 000").
+
 ## [1.0.0] - 2026-12-15
 
 Versión final de la entrega. Reúne todas las partes del equipo ya mezcladas en `main`, y no agrega cambios funcionales respecto a 0.3.0: el cambio es el cierre del proyecto, con la documentación completa y el despliegue verificado.
