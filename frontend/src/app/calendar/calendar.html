@@ -20,7 +20,13 @@
   } @else if (loading() && !data()) {
     <p>Cargando calendario…</p>
   } @else if (data(); as cal) {
-    <div class="grid-wrap" [class.loading]="loading()">
+    <div
+      class="grid-wrap"
+      [class.loading]="loading()"
+      tabindex="0"
+      role="region"
+      aria-label="Calendario de ocupación, desplázate a los lados para ver todo el mes"
+    >
       <table class="grid" [style.--days]="cal.dates.length">
         <caption class="visually-hidden">
           Habitaciones por noche en
