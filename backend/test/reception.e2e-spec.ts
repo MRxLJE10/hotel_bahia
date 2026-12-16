@@ -192,12 +192,18 @@ describe('Recepción (e2e)', () => {
     });
 
     it('mueve al huésped alojado y actualiza ambas habitaciones', async () => {
+      // El total depende de la temporada de las fechas reservadas (hoy), así
+      // que se compara contra el de antes del cambio: debe quedar igual.
+      const before = await request(server)
+        .get(`/reservations/${stayId}`)
+        .set(auth(reception))
+        .expect(200);
       const res = await patch(`/reservations/${stayId}/change-room`)
         .send({ roomId: room.b, reason: 'Aire acondicionado dañado' })
         .expect(200);
       const body = res.body as ReservationBody;
       expect(body.room.id).toBe(room.b);
-      expect(body.total).toBe(200000);
+      expect(body.total).toBe((before.body as ReservationBody).total);
       expect((await roomStatus(room.a)).status).toBe('En limpieza');
       expect((await roomStatus(room.b)).status).toBe('Ocupada');
 
