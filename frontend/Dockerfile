@@ -12,6 +12,9 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
+# URL pública del backend, que se fija en el build (por ejemplo https://hotel-bahia-api.onrender.com).
+ARG API_URL=http://localhost:3000
+ENV API_URL=$API_URL
 RUN npm run build
 
 # ---------- 2. Servidor estático ----------
