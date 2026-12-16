@@ -45,7 +45,7 @@
 .grid-wrap {
   overflow-x: auto;
   border: 1px solid var(--line);
-  border-radius: 0.5rem;
+  border-radius: 2px;
   background: var(--surface);
   transition: opacity 0.15s;
 }
@@ -76,11 +76,10 @@
 .grid thead th {
   font-weight: 600;
   color: var(--ink-soft);
-  font-variant-numeric: tabular-nums;
 }
 
 .grid .weekend {
-  background: var(--sand);
+  background: var(--foam);
 }
 
 .grid thead th.today {
@@ -122,7 +121,7 @@ tr.maintenance td {
   display: block;
   line-height: 1.85rem;
   padding: 0 0.45rem;
-  border-radius: 6px;
+  border-radius: 2px;
   background: var(--status-fg);
   color: var(--surface);
   font-weight: 700;
@@ -135,7 +134,6 @@ tr.maintenance td {
 tfoot .count {
   font-weight: 700;
   color: var(--ink-soft);
-  font-variant-numeric: tabular-nums;
 }
 
 tfoot th {

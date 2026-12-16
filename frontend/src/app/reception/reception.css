@@ -7,7 +7,7 @@
   min-width: 1.6rem;
   margin-left: 0.4rem;
   padding: 0.05rem 0.5rem;
-  border-radius: 999px;
+  border-radius: 2px;
   background: var(--foam);
   color: var(--navy);
   font-size: 0.85rem;
@@ -41,7 +41,6 @@ thead th {
 
 .num {
   text-align: right;
-  font-variant-numeric: tabular-nums;
 }
 
 .strong {
@@ -65,9 +64,9 @@ thead th {
   display: inline-block;
   margin-left: 0.4rem;
   padding: 0.1rem 0.55rem;
-  border-radius: 999px;
-  background: #fdecd2;
-  color: #7a4a06;
+  border-radius: 2px;
+  background: #f2e5cd;
+  color: #7d5212;
   font-size: 0.8rem;
   font-weight: 700;
 }
@@ -80,8 +79,9 @@ thead th {
 .editor {
   padding: 1.25rem;
   border: 1px solid var(--line);
-  border-radius: 0.6rem;
-  background: var(--sand);
+  border-radius: 2px;
+  background: var(--surface);
+  border-top: 2px solid var(--ink);
 }
 
 .editor h3 {
@@ -121,7 +121,7 @@ thead th {
   padding: 0.75rem 1rem;
   border: 1px solid var(--line);
   border-left: 4px solid var(--sea);
-  border-radius: 0.5rem;
+  border-radius: 2px;
   background: var(--foam);
 }
 

@@ -46,7 +46,6 @@ tr.editing td {
 
 .num {
   text-align: right;
-  font-variant-numeric: tabular-nums;
 }
 
 .strong {
@@ -68,8 +67,9 @@ tr.editing td {
   margin-top: 1.25rem;
   padding: 1.25rem;
   border: 1px solid var(--line);
-  border-radius: 0.6rem;
-  background: var(--sand);
+  border-radius: 2px;
+  background: var(--surface);
+  border-top: 2px solid var(--ink);
 }
 
 .editor h3 {
@@ -90,8 +90,8 @@ textarea {
   font: inherit;
   font-weight: 400;
   padding: 0.5rem 0.6rem;
-  border: 1px solid #b9c8d0;
-  border-radius: 0.4rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
   background: var(--surface);
   color: var(--ink);
   resize: vertical;
@@ -105,7 +105,7 @@ textarea {
 .room-status {
   display: inline-block;
   padding: 0.15rem 0.6rem;
-  border-radius: 999px;
+  border-radius: 2px;
   font-size: 0.85rem;
   font-weight: 600;
   white-space: nowrap;
@@ -114,16 +114,16 @@ textarea {
 }
 
 [data-room-status='Ocupada'] {
-  background: #fdecd2;
-  color: #7a4a06;
+  background: #f2e5cd;
+  color: #7d5212;
 }
 
 [data-room-status='En limpieza'] {
-  background: #e4effa;
-  color: #1d4f80;
+  background: #dfe8e1;
+  color: #2f5a4c;
 }
 
 [data-room-status='En mantenimiento'] {
-  background: #fbe3e1;
+  background: #f3deda;
   color: var(--danger);
 }

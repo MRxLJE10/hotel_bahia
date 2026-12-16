@@ -15,8 +15,8 @@
   min-width: 1.6rem;
   margin-left: 0.4rem;
   padding: 0.05rem 0.5rem;
-  border-radius: 999px;
-  background: #fbe3e1;
+  border-radius: 2px;
+  background: #f3deda;
   color: var(--danger);
   font-size: 0.85rem;
   text-align: center;
@@ -55,7 +55,6 @@ tfoot td {
 
 .num {
   text-align: right;
-  font-variant-numeric: tabular-nums;
 }
 
 .strong {
@@ -66,8 +65,8 @@ tfoot td {
 .low {
   display: inline-block;
   padding: 0.1rem 0.55rem;
-  border-radius: 999px;
-  background: #fbe3e1;
+  border-radius: 2px;
+  background: #f3deda;
   color: var(--danger);
   font-weight: 700;
 }
@@ -114,7 +113,7 @@ tfoot td {
   margin-top: 1.25rem;
   padding: 1.25rem;
   border: 1px solid var(--line);
-  border-radius: 0.6rem;
+  border-radius: 2px;
   background: var(--surface);
 }
 
@@ -140,8 +139,9 @@ tfoot td {
   margin-top: 1.25rem;
   padding: 1.25rem;
   border: 1px solid var(--line);
-  border-radius: 0.6rem;
-  background: var(--sand);
+  border-radius: 2px;
+  background: var(--surface);
+  border-top: 2px solid var(--ink);
 }
 
 .editor h3 {

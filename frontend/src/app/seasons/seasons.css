@@ -35,10 +35,40 @@
 .table td {
   padding: 0.4rem 0.6rem;
   text-align: left;
-  border-bottom: 1px solid rgba(127, 127, 127, 0.25);
+  border-bottom: 1px solid var(--line);
 }
 
 .num {
   text-align: right;
-  font-variant-numeric: tabular-nums;
+}
+
+/* Identidad: formulario en papel y tabla con filetes */
+.note {
+  max-width: 44rem;
+  color: var(--ink-soft);
+  opacity: 1;
+  font-size: 1rem;
+}
+
+.season-form {
+  margin: 2.5rem 0 3rem;
+  padding: 1.5rem;
+  gap: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--ink);
+}
+
+.season-form label {
+  gap: 0.4rem;
+}
+
+.table th,
+.table td {
+  padding: 0.7rem 0.75rem;
+}
+
+.table th {
+  color: var(--ink-soft);
+  font-weight: 600;
 }
