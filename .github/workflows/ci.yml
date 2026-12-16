@@ -92,7 +92,9 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:16
+        # Copia de Google de la imagen oficial: evita el límite de descargas
+        # de Docker Hub (429 Too Many Requests) en los runners de GitHub.
+        image: mirror.gcr.io/library/postgres:16
         env:
           POSTGRES_USER: hotel
           POSTGRES_PASSWORD: hotel

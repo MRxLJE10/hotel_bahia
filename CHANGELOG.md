@@ -10,6 +10,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - Catálogo con portada (titular y horizonte dibujado) y tarjetas editoriales numeradas.
 
 ### Añadido
+- Documentación interactiva de la API con Swagger en `/docs` (JSON en `/docs-json`): todas las rutas agrupadas por controlador, los cuerpos de cada petición generados desde los DTO y el botón Authorize para probar las rutas protegidas con el token JWT.
 - Ilustraciones originales de Sencilla, Doble y Suite en `public/habitaciones/`. Se usan cuando el tipo no tiene imagen propia; la que cargue el Administrador en Inventario tiene prioridad. Reservar muestra la misma imagen junto a cada tipo.
 - Favicon, ícono para iOS y etiquetas Open Graph.
 

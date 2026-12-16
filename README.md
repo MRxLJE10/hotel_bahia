@@ -5,7 +5,7 @@ Sistema de gestión hotelera para la asignatura Desarrollo de Software II (Unive
 ## Aplicación en producción
 
 - Frontend: https://hotel-bahia-frontend-0-2-0.onrender.com
-- API: https://hotel-bahia-backend-0-2-0.onrender.com (`/health` y `/version`)
+- API: https://hotel-bahia-backend-0-2-0.onrender.com (`/health`, `/version` y documentación en `/docs`)
 
 El plan gratuito de Render pone el servicio en pausa cuando no hay tráfico, así que la primera carga puede tardar más de lo normal.
 
@@ -76,6 +76,7 @@ npm start
 - Backend: http://localhost:3000/health
 - Backend: http://localhost:3000/version
 - Backend: http://localhost:3000/metrics
+- Documentación de la API (Swagger): http://localhost:3000/docs. Para probar rutas protegidas, inicia sesión en `POST /auth/login`, copia el `accessToken` y pégalo en **Authorize**.
 
 ## Puesta en marcha con Docker Compose
 
