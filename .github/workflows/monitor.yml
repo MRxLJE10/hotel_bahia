@@ -1,0 +1,52 @@
+name: Monitor de disponibilidad
+
+# Monitor externo: GitHub Actions revisa la API y el frontend desde fuera de Render
+# cada 15 minutos. Si algo falla, el workflow termina en error y GitHub avisa por correo.
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  revisar:
+    name: Revisar API y frontend
+    runs-on: ubuntu-latest
+    env:
+      API_URL: ${{ vars.API_URL }}
+      FRONTEND_URL: ${{ vars.FRONTEND_URL }}
+    steps:
+      - name: Revisar /health y /version de la API
+        run: |
+          if [ -z "$API_URL" ]; then
+            echo "::error::Falta la variable API_URL"
+            exit 1
+          fi
+          HEALTH=$(curl -fsS --max-time 30 "$API_URL/health") || {
+            echo "::error::La API no responde en /health"
+            exit 1
+          }
+          echo "$HEALTH" | jq -e '.status == "ok"' >/dev/null || {
+            echo "::error::/health no devuelve status ok: $HEALTH"
+            exit 1
+          }
+          VERSION=$(curl -fsS --max-time 30 "$API_URL/version") || {
+            echo "::error::La API no responde en /version"
+            exit 1
+          }
+          echo "API en línea: $VERSION"
+
+      - name: Revisar el frontend
+        run: |
+          if [ -z "$FRONTEND_URL" ]; then
+            echo "::error::Falta la variable FRONTEND_URL"
+            exit 1
+          fi
+          CODE=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$FRONTEND_URL" || true)
+          if [ "$CODE" != "200" ]; then
+            echo "::error::El frontend respondió HTTP $CODE"
+            exit 1
+          fi
+          echo "Frontend en línea (HTTP 200)"
