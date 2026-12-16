@@ -11,7 +11,7 @@ import {
 import { API_URL } from '../api';
 import { Role } from './auth.models';
 import { authResponse } from '../testing';
-import { authGuard, staffGuard } from './auth.guards';
+import { adminGuard, authGuard, staffGuard } from './auth.guards';
 import { AuthService } from './auth.service';
 
 describe('guards', () => {
@@ -55,5 +55,16 @@ describe('guards', () => {
   it('recepción sí entra a las páginas del personal', () => {
     logInAs('Recepcionista');
     expect(run(staffGuard)).toBe(true);
+  });
+
+  it('el panel es solo para el administrador', () => {
+    expect(url(run(adminGuard))).toBe('/ingresar?volver=%2Freservas');
+    logInAs('Recepcionista');
+    expect(url(run(adminGuard))).toBe('/');
+  });
+
+  it('el administrador entra al panel', () => {
+    logInAs('Administrador');
+    expect(run(adminGuard)).toBe(true);
   });
 });

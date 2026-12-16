@@ -15,6 +15,9 @@
       <a routerLink="/calendario" routerLinkActive="active">Ocupación</a>
       <a routerLink="/inventario" routerLinkActive="active">Inventario</a>
       <a routerLink="/dotacion" routerLinkActive="active">Dotación</a>
+      @if (auth.isAdmin()) {
+        <a routerLink="/panel" routerLinkActive="active">Panel</a>
+      }
     }
   </nav>
   <div class="account">

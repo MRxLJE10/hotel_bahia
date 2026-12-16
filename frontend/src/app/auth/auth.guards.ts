@@ -19,3 +19,12 @@ export const staffGuard: CanActivateFn = (route, state) => {
   }
   return auth.isStaff() || inject(Router).createUrlTree(['/']);
 };
+
+// Solo el administrador (RF-07: el panel).
+export const adminGuard: CanActivateFn = (route, state) => {
+  const auth = inject(AuthService);
+  if (!auth.isLoggedIn()) {
+    return authGuard(route, state);
+  }
+  return auth.isAdmin() || inject(Router).createUrlTree(['/']);
+};

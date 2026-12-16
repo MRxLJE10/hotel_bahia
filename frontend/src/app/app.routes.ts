@@ -1,11 +1,12 @@
 import { Routes } from '@angular/router';
-import { authGuard, staffGuard } from './auth/auth.guards';
+import { adminGuard, authGuard, staffGuard } from './auth/auth.guards';
 import { Book } from './book/book';
 import { Calendar } from './calendar/calendar';
 import { Catalog } from './catalog/catalog';
 import { Inventory } from './inventory/inventory';
 import { Login } from './login/login';
 import { MyReservations } from './my-reservations/my-reservations';
+import { Panel } from './panel/panel';
 import { Reception } from './reception/reception';
 import { Supplies } from './supplies/supplies';
 
@@ -42,6 +43,12 @@ export const routes: Routes = [
     component: Supplies,
     canActivate: [staffGuard],
     title: 'Dotación · Hotel Bahía',
+  },
+  {
+    path: 'panel',
+    component: Panel,
+    canActivate: [adminGuard],
+    title: 'Panel · Hotel Bahía',
   },
   { path: '**', redirectTo: '' },
 ];
