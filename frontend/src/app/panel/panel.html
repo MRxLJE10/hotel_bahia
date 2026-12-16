@@ -1,0 +1,98 @@
+<section class="page wide">
+  <h1>Panel administrativo</h1>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  <section class="block" aria-labelledby="occupancy-title">
+    <div class="heading">
+      <h2 id="occupancy-title">Ocupación diaria · {{ label() }}</h2>
+      <div class="nav">
+        <button type="button" (click)="moveMonth(-1)" aria-label="Mes anterior">‹</button>
+        <button type="button" (click)="moveMonth(1)" aria-label="Mes siguiente">›</button>
+      </div>
+    </div>
+    @if (averagePercent(); as avg) {
+      <p>
+        Ocupación promedio del mes: <strong>{{ avg }} %</strong>
+      </p>
+    }
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">Día</th>
+          <th scope="col" class="num">Ocupadas</th>
+          <th scope="col" class="num">En servicio</th>
+          <th scope="col">Ocupación</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (d of days(); track d.date) {
+          <tr>
+            <td>{{ day(d.date) }}</td>
+            <td class="num">{{ d.occupiedRooms }}</td>
+            <td class="num">{{ d.roomsInService }}</td>
+            <td>
+              @if (d.occupancyPercent !== null) {
+                <span class="bar-track" aria-hidden="true">
+                  <span class="bar-fill" [style.width.%]="d.occupancyPercent"></span>
+                </span>
+                {{ d.occupancyPercent }} %
+              } @else {
+                Sin habitaciones en servicio
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <section class="block" aria-labelledby="revenue-title">
+    <div class="heading">
+      <h2 id="revenue-title">Ingresos por mes · {{ year() }}</h2>
+      <div class="nav">
+        <button type="button" (click)="moveYear(-1)" aria-label="Año anterior">‹</button>
+        <button type="button" (click)="moveYear(1)" aria-label="Año siguiente">›</button>
+      </div>
+    </div>
+    <p class="note">
+      Cada reserva cuenta en el mes de su check-in. Las canceladas cuentan solo su cargo.
+    </p>
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">Mes</th>
+          <th scope="col" class="num">Ingresos</th>
+          <th scope="col">Proporción</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (m of months(); track m.month) {
+          <tr>
+            <td>{{ monthName(m.month) }}</td>
+            <td class="num">{{ m.amount | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}</td>
+            <td>
+              <span class="bar-track" aria-hidden="true">
+                <span class="bar-fill" [style.width.%]="(m.amount / maxRevenue()) * 100"></span>
+              </span>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <section class="block" aria-labelledby="status-title">
+    <h2 id="status-title">Reservas por estado · {{ totalReservations() }} en total</h2>
+    <ul class="status-list">
+      @for (status of statusOrder; track status) {
+        <li [attr.data-status]="status">
+          <span class="status-name">{{ status }}</span>
+          <strong>{{ countOf(status) }}</strong>
+        </li>
+      }
+    </ul>
+  </section>
+</section>

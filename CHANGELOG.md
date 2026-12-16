@@ -6,6 +6,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 ## [Sin publicar]
 
 ### Añadido
+- RF-07: panel administrativo (`/dashboard`, solo Administrador): ocupación diaria del mes (`GET /dashboard/occupancy?month=YYYY-MM`), ingresos por mes del año (`GET /dashboard/revenue?year=YYYY`) y reservas por estado (`GET /dashboard/reservations-by-status`). La ocupación excluye las habitaciones en mantenimiento y cuenta las reservas Confirmadas, En curso y Finalizadas. Los ingresos cuentan cada reserva en el mes de su check-in: el total, o el cargo si se canceló.
+- Pantalla de panel (`/panel`) para el Administrador, con promedio de ocupación, tabla de ingresos y conteo por estado.
 - RF-05: dotación por habitación. Ítems de lencería, aseo y minibar (`/supplies`) con precio y mínimo por habitación; el personal los consulta y solo el Administrador los crea o edita. Migración `CreateSupplies` con 6 ítems semilla y existencias iniciales en todas las habitaciones.
 - RF-05: existencias por habitación (`GET /supplies/rooms/:roomId`) y reposición (`PUT /supplies/rooms/:roomId/:itemId`).
 - RF-05: alerta de existencias bajas (`GET /supplies/alerts`): toda habitación con un ítem en su mínimo o por debajo.
