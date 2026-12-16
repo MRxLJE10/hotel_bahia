@@ -5,7 +5,14 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Sin publicar]
 
+## [0.3.0] - 2026-12-15
+
 ### Añadido
+- Despliegue automático: al mezclar a `main`, `deploy.yml` publica las imágenes del backend y del frontend en GHCR con la versión y el SHA del commit (nunca `latest`), pide a Render que las despliegue y verifica con un smoke test `/health` y `/version`.
+- Rollback: `rollback.yml` (`workflow_dispatch`) restaura una versión existente, comprueba que sus imágenes existan en GHCR y verifica el backend y el frontend después de desplegar.
+- Monitor externo: `monitor.yml` revisa cada 15 minutos `/health`, `/version` y la respuesta del frontend desde GitHub Actions.
+- Logs en JSON: el backend escribe una línea JSON por evento (timestamp, nivel, mensaje, contexto y stack o datos), y los errores van a stderr.
+- README con la URL pública, la guía por rol, la descripción del despliegue, el monitoreo y la declaración de uso de IA.
 - Temporadas altas (funcionalidad extra de P5, solo Administrador): CRUD en `/seasons` con nombre, inicio, fin y porcentaje de recargo (0 a 100). Las fechas incluyen ambos extremos y dos temporadas no pueden compartir ningún día: se rechaza con 409, y la migración `AddSeasonsNoOverlap` lo impide también en la base de datos. Las reservas nuevas usan la temporada vigente al crearse.
 - Pantalla de temporadas (`/temporadas`) para el Administrador, con alta, edición y eliminación.
 - RF-07: panel administrativo (`/dashboard`, solo Administrador): ocupación diaria del mes (`GET /dashboard/occupancy?month=YYYY-MM`), ingresos por mes del año (`GET /dashboard/revenue?year=YYYY`) y reservas por estado (`GET /dashboard/reservations-by-status`). La ocupación excluye las habitaciones en mantenimiento y cuenta las reservas Confirmadas, En curso y Finalizadas. Los ingresos cuentan cada reserva en el mes de su check-in: el total, o el cargo si se canceló.
@@ -21,6 +28,14 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 - Pantalla de recepción (`/recepcion`) para el personal: llegadas para check-in, huéspedes alojados para check-out, cambio de habitación con motivo y próximas llegadas.
 - RF-06: cuenta de la reserva (`GET /reservations/:id/account`) con hospedaje (total de la reserva, con recargo de temporada), consumos del minibar, cambios de habitación y total. Una reserva cancelada solo muestra el cargo por cancelación.
 - RF-06: cuenta en PDF (`GET /reservations/:id/account/pdf`), generada con `pdfkit`, que se descarga como `cuenta-BAH-XXXXXX.pdf`. En `/recepcion`, botón «Ver cuenta» para los huéspedes alojados y «Descargar cuenta» justo después del check-out.
+
+### Cambiado
+- La conexión a PostgreSQL acepta `DATABASE_URL`, y `DB_SSL=true` activa TLS (necesario para Neon). Sin `DATABASE_URL`, siguen valiendo las variables `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` y `DB_NAME`.
+- `CORS_ORIGIN` acepta uno o varios orígenes separados por coma. Sin definirla, sigue permitiendo `http://localhost:4200`.
+- La URL de la API del frontend se fija al compilar con `API_URL` (`write-environment.mjs` antes del build y `ARG` en el Dockerfile). Sin esa variable usa `http://localhost:3000`.
+
+### Corregido
+- La prueba e2e de cambio de habitación ya no depende de la fecha: compara el total contra el de la reserva antes del cambio, en lugar de un valor fijo que cambiaba con las temporadas altas.
 
 ## [0.2.0] - 2026-12-10
 
