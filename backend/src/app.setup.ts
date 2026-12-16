@@ -1,7 +1,8 @@
 import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { corsOrigins } from './cors-origins';
 
 export function configureApp(app: INestApplication): void {
-  app.enableCors({ origin: 'http://localhost:4200' });
+  app.enableCors({ origin: corsOrigins(process.env.CORS_ORIGIN) });
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
