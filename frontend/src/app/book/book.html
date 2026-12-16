@@ -70,6 +70,10 @@
             {{ group.type.capacity === 1 ? 'huésped' : 'huéspedes' }} ·
             {{ group.type.rate | currency: 'COP' : 'symbol-narrow' : '1.0-0' }} por noche
           </p>
+          @if (group.image; as src) {
+            <!-- Decorativa: el nombre del tipo ya está en el título de al lado -->
+            <img class="thumb" [src]="src" alt="" width="1200" height="900" loading="lazy" />
+          }
           <ul class="rooms">
             @for (room of group.rooms; track room.id) {
               <li>

@@ -6,6 +6,7 @@ import { FreeRoom, FreeRooms } from '../availability/availability.models';
 import { AvailabilityService } from '../availability/availability.service';
 import { AuthService } from '../auth/auth.service';
 import { CatalogService } from '../catalog/catalog.service';
+import { roomImage } from '../catalog/room-image';
 import { Reservation } from '../reservations/reservation.models';
 import { ReservationsService } from '../reservations/reservations.service';
 import { addDays, hotelToday, messageFrom } from '../shared/http-error';
@@ -25,6 +26,8 @@ export class Book implements OnInit {
   private readonly catalog = inject(CatalogService);
   protected readonly today = hotelToday();
   protected readonly typeOptions = signal<string[]>([]);
+  // Imágenes cargadas por el administrador, por nombre de tipo (vienen del catálogo).
+  private readonly imagesByType = signal(new Map<string, readonly string[]>());
   protected readonly result = signal<FreeRooms | null>(null);
   protected readonly searching = signal(false);
   protected readonly bookingRoomId = signal<string | null>(null);
@@ -45,8 +48,10 @@ export class Book implements OnInit {
     for (const room of rooms) {
       byType.set(room.roomType.name, [...(byType.get(room.roomType.name) ?? []), room]);
     }
+    const images = this.imagesByType();
     return [...byType.entries()].map(([name, list]) => ({
       name,
+      image: roomImage(name, images.get(name) ?? []),
       type: list[0].roomType,
       rooms: list,
     }));
@@ -55,7 +60,10 @@ export class Book implements OnInit {
   ngOnInit(): void {
     // Las opciones del filtro "Tipo" salen del catálogo.
     this.catalog.search({}).subscribe({
-      next: (items) => this.typeOptions.set(items.map((item) => item.name)),
+      next: (items) => {
+        this.typeOptions.set(items.map((item) => item.name));
+        this.imagesByType.set(new Map(items.map((item) => [item.name, item.imageUrls ?? []])));
+      },
       error: () => this.typeOptions.set([]),
     });
   }
